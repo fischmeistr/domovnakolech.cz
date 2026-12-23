@@ -19,12 +19,18 @@
       <g class="svetla"><path d="M45-17L190-62V26L45-9ZM45 9L190-26V62L45 17Z" fill="url(#svetlo)"/></g>
       <g class="strik" fill="#6d6a4c">${[[-46, -22], [-52, -27], [-58, -20], [-46, 22], [-53, 27], [-59, 19], [14, -26], [14, 26]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" style="animation-delay:${-i * .13}s"/>`).join('')}</g>
       <g fill="#1a1b18"><rect x="-39" y="-25" width="20" height="8" rx="3"/><rect x="-39" y="17" width="20" height="8" rx="3"/>
-        <rect class="kolo" x="18" y="-25" width="20" height="8" rx="3"/><rect class="kolo" x="18" y="17" width="20" height="8" rx="3"/></g>
-      <rect x="-54" y="-8" width="9" height="16" rx="3" fill="#1a1b18"/>
+        <rect class="kolo" x="18" y="-25" width="20" height="8" rx="3"/><rect class="kolo prave" x="18" y="17" width="20" height="8" rx="3"/></g>
+      <rect class="rezerva" x="-54" y="-9" width="9" height="18" rx="3" fill="#1a1b18"/>
       <rect x="-47" y="-21" width="93" height="42" rx="7" fill="url(#lak)"/>
       <rect x="43" y="-20" width="5" height="40" rx="2" fill="#33352e"/>
       <path d="M24-16H42M24 16H42" stroke="#9c8558" stroke-width="1.5"/>
-      <circle cx="33" cy="0" r="7" fill="none" stroke="#33352e" stroke-width="1.5"/><path d="M29 3V-1L33-4L37-1V3Z" fill="#33352e"/>
+      <g transform="translate(33.5 0) rotate(-90) scale(.027) translate(-256 -256)" fill="none" stroke="#2b2c26" stroke-width="17">
+        <circle cx="256" cy="256" r="240" fill="#f1e3bb"/><circle cx="256" cy="256" r="158" stroke-width="7"/>
+        <path id="logo-oblouk" d="M78 284A180 180 0 1 1 434 284" stroke="none"/>
+        <text fill="#2b2c26" stroke="none" font-family="Work Sans, sans-serif" font-weight="600" font-size="62"><textPath href="#logo-oblouk" startOffset="50%" text-anchor="middle">DOMOV NA KOLECH</textPath></text>
+        <path d="M192 124L160 240L310 205ZM160 240L190 365M310 205L345 310M240 390L320 372M218 258L276 250L284 300L230 310ZM155 285L108 310L132 420L156 412M345 288Q420 262 426 332"/>
+        <circle cx="200" cy="402" r="40"/><circle cx="365" cy="356" r="40"/><g fill="#2b2c26" stroke="none"><circle cx="200" cy="402" r="14"/><circle cx="365" cy="356" r="14"/></g>
+      </g>
       <path d="M14-18Q23 0 14 18L20 17Q27 0 20-17Z" fill="#2b3a40"/>
       <path d="M12-25H17V-20H12ZM12 20H17V25H12Z" fill="#33352e"/>
       <rect x="-46" y="-19" width="60" height="38" rx="2" fill="#33352e"/>
@@ -34,12 +40,42 @@
       <path d="M-47-18V-12M-47 12V18" stroke="#d33a22" stroke-width="3"/>
       <path d="M48-17V-10M48 10V17" stroke="#fff3c4" stroke-width="3"/>
       <g class="blinkry" fill="#ff9d1c"><circle cx="46" cy="-19" r="4"/><circle cx="46" cy="19" r="4"/><circle cx="-46" cy="-19" r="4"/><circle cx="-46" cy="19" r="4"/></g>
+      <g class="servis">
+        <g class="syk" fill="#e9e4d4">${[0, 1, 2].map(i => `<circle cx="${22 + i * 6}" cy="29" r="${3 + i}" style="animation-delay:${-i * .3}s"/>`).join('')}</g>
+        <path class="hever" d="M6 20H15V26H6ZM9 26H12V38H9Z" fill="#d33a22"/>
+        ${['stare', 'nove'].map(n => `<g class="${n}"><circle r="9.5" fill="#1a1b18" stroke="#55574d"/><circle r="5" fill="${n === 'nove' ? '#d9dcdc' : '#8f8a7a'}"/><circle r="1.8" fill="#1a1b18"/></g>`).join('')}
+        <g class="ridic"><g class="nohy" fill="#2e3a4a"><rect x="-3" y="-6" width="9" height="5" rx="2.5"/><rect x="-3" y="1" width="9" height="5" rx="2.5"/></g>
+          <g class="ruce" stroke="#e3b48c" stroke-width="3.5" stroke-linecap="round"><path d="M1-7L8-5"/><path d="M1 7L8 5"/></g>
+          <ellipse rx="5" ry="9" fill="#8f9668"/><path d="M-1-8.5A5 9 0 0 1-1 8.5" fill="none" stroke="#626945" stroke-width="1.5"/><circle cx=".5" r="4.6" fill="#e9bd96"/><circle cx="-.5" cy="-1" r="2.4" fill="#f6d4b4"/></g>
+      </g>
       ${[-45, -14].map((x, i) => `<g class="stan" style="--zpozdeni:${i * .35}s" transform="translate(${x} 0)">
         <g class="stan-strecha"><rect y="-19" width="29" height="37" rx="2" fill="#c9b27d"/><path d="M0-19L14.5-9L29-19Z" fill="#a08a58"/></g>
         <g class="stan-vyklop"><path d="M9 54V76M19 54V76M9 60H19M9 66H19M9 72H19" stroke="#dfe3e3" stroke-width="2" fill="none"/>
           <path d="M-2 18H31V58Q14 62-2 58Z" fill="#0003" transform="translate(5 -3)"/>
           <rect y="17" width="29" height="39" rx="2" fill="#f4e8c4"/><path d="M0 56L14.5 43L29 56Z" fill="#d8c48f"/><path d="M8 56L14.5 47L21 56Z" fill="#4a4a3c"/>
           <path d="M0 18H29" stroke="#8d7950" stroke-width="2.5"/></g></g>`).join('')}
+      <g class="rodina" fill="#e9bd96">
+        <g class="dvere" stroke="#d6c08d" stroke-width="3" stroke-linecap="round"><path d="M17-21L9-35M17 21L9 35M-48-17L-60-23"/></g>
+        <g class="david"><g class="postava">
+          <ellipse cx="3" cy="6" rx="11" ry="7" fill="#0003"/><ellipse cy="4" rx="9.5" ry="6.5" fill="#6b7048"/>
+          <path d="M-8 4L-12 9" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="-12" cy="9" r="2"/>
+          <g class="mava"><path d="M8 3L14-7" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.5" cy="-8.5" r="2.8"/></g>
+          <circle cy="-2" r="7"/><path d="M-4.6 1.200Q-4 5.4 0 5.400T4.6 1.200Q2.6 3 0 3T-4.6 1.200Z" fill="#7b5a43"/><g fill="#2b2320"><circle cx="-2.4" cy="-2.5" r=".95"/><circle cx="2.4" cy="-2.5" r=".95"/></g><path d="M-2.6 .6Q0 3.4 2.6 .6" fill="#fff" stroke="#8a3b2b" stroke-width=".7"/>
+        </g></g>
+        <g class="jenka"><g class="postava">
+          <ellipse cx="3" cy="6" rx="11" ry="7" fill="#0003"/><ellipse cy="4" rx="9.5" ry="6.5" fill="#b5533c"/>
+          <path d="M-8 4L-12 9" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="-12" cy="9" r="2"/>
+          <g class="mava"><path d="M8 3L14-7" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.5" cy="-8.5" r="2.8"/></g>
+          <path d="M-8-2Q-9-11 0-11T8-2Q9 6 6.5 8L-6.5 8Q-9 6-8-2Z" fill="#4a2f22"/><circle cy="-2" r="7"/><path d="M-7-2.500Q-6-9.5 0-9.500T7-2.500Q3-4 1-7Q-2-4-7-2.500Z" fill="#4a2f22"/><g fill="#2b2320"><circle cx="-2.4" cy="-2.5" r=".95"/><circle cx="2.4" cy="-2.5" r=".95"/></g><path d="M-2.6 .6Q0 3.4 2.6 .6" fill="#fff" stroke="#8a3b2b" stroke-width=".7"/>
+        </g></g>
+        <g class="dcera"><g class="postava">
+          <ellipse cx="3" cy="6" rx="11" ry="7" fill="#0003"/><ellipse cy="4" rx="9.5" ry="6.5" fill="#e86a9a"/>
+          <path d="M-8 4L-12 9" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="-12" cy="9" r="2"/>
+          <g class="mava"><path d="M8 3L14-7" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.5" cy="-8.5" r="2.8"/></g>
+          <g fill="#9a6a3c"><circle cx="-8.5" cy="-4" r="3.6"/><circle cx="8.5" cy="-4" r="3.6"/><circle cy="-3" r="7.8"/></g><circle cy="-2" r="7"/><path d="M-7-2.500Q-6-9.5 0-9.500T7-2.500Q0-7-7-2.500Z" fill="#9a6a3c"/><g fill="#2b2320"><circle cx="-2.4" cy="-2.5" r=".95"/><circle cx="2.4" cy="-2.5" r=".95"/></g><path d="M-2.6 .6Q0 3.4 2.6 .6" fill="#fff" stroke="#8a3b2b" stroke-width=".7"/>
+        </g></g>
+      </g>
+      <rect class="klik" x="-54" y="-28" width="108" height="56" fill="none"/>
     </svg></div>
     <div class="auto zelena"><svg viewBox="-60 -40 120 80">
       <defs><linearGradient id="zelen" x2="0" y2="1"><stop offset="0" stop-color="#5c8a55"/><stop offset="1" stop-color="#31552f"/></linearGradient></defs>
@@ -60,6 +96,9 @@
   const car = layer.querySelector('.vuz');
   const shadow = layer.querySelector('.stin');
   const wheels = layer.querySelectorAll('.kolo');
+  const crew = Object.fromEntries(['servis', 'syk', 'hever', 'stare', 'nove', 'ridic', 'nohy', 'ruce', 'prave', 'rezerva'].map(n => [n, car.querySelector(`.${n}`)]));
+  const family = ['david', 'jenka', 'dcera'].map(n => car.querySelector(`.${n}`));
+  const familyBox = car.querySelector('.rodina');
   const helper = layer.querySelector('.zelena');
 
   // ---------- krajina (vše při pohledu shora, slunce svítí zleva nahoře) ----------
@@ -138,25 +177,27 @@
     const road = small ? region * .42 : 46;
     scale = small ? region * .0078 : 1;
     const amp = small ? region * .13 : Math.min(region / 2 - 46, 62);
-    const centre = side => side === 'vlevo' && !small ? region / 2 : width - region / 2;
+    const centre = side => side === 'vlevo' ? region / 2 : width - region / 2;
 
     zones = sections.map(el => {
       const r = el.getBoundingClientRect();
       return { el, top: r.top - box.top, bottom: r.bottom - box.top, land: el.dataset.teren, side: el.dataset.strana };
     });
 
+    // kolik místa zabere odbočení na silnici; stejně velké okraje mají sekce ve style.css
+    const turn = small ? (innerWidth <= 640 ? 62 : 80) : 118;
     const points = [], slots = [], crossings = [];
     zones.forEach((z, i) => {
       const c = centre(z.side), last = i === zones.length - 1;
-      const cross = n => n && n.side !== z.side && !small;
-      const from = cross(zones[i - 1]) ? z.top + 118 : z.top + (i ? 70 : 24);
-      const to = last ? z.bottom - (small ? 60 : 130) : cross(zones[i + 1]) ? z.bottom - 118 : z.bottom - 70;
+      const cross = n => n && n.side !== z.side;
+      const from = cross(zones[i - 1]) ? z.top + turn : z.top + (i ? 70 : 24);
+      const to = last ? z.bottom - (small ? 60 : 130) : cross(zones[i + 1]) ? z.bottom - turn : z.bottom - 70;
       if (cross(zones[i - 1])) crossings.push({ y0: points.at(-1)[1], y1: from, line: z.top, at: points.length });
       const n = Math.max(z.land === 'brod' ? 3 : 2, Math.round((to - from) / (small ? 170 : 210)));
       for (let k = 0; k <= n; k++) {
         const y = from + (to - from) * k / n;
         const edge = k === 0 || k === n;
-        const dir = (k % 2 ? 1 : -1) * (z.land === 'brod' && !small ? -1 : 1);
+        const dir = (k % 2 ? 1 : -1) * (z.land === 'brod' ? -1 : 1);
         const x = c + (edge ? 0 : dir * amp);
         points.push([x, y]);
         if (!edge && (!small || (z.land === 'brod' && k === 1))) slots.push({ z, k, n, y, x: c - dir * (region / 2 - 40), dir });
@@ -169,7 +210,7 @@
       const [px, py] = points[i - 1], c = crossings.find(k => k.at === i);
       if (c) {
         // sjezd na silnici, rovně po ní a zase odbočka dolů
-        const r = 84, e = Math.sign(x - px), k = .45 * r;
+        const r = small ? turn - 20 : 84, e = Math.sign(x - px), k = .45 * r;
         return `${s}V${c.line - r}C${px} ${c.line - k} ${px + e * k} ${c.line} ${px + e * r} ${c.line}H${x - e * r}C${x - e * k} ${c.line} ${x} ${c.line + k} ${x} ${c.line + r}V${y}`;
       }
       const m = (py + y) / 2;
@@ -189,7 +230,7 @@
       if (z.land === 'brod' && i === 1 && region < 330) return; // tady parkuje zelená
       if (['jezero', 'ohen', 'dilna'].includes(name) && i > 2) name = list[0];
       if (name === 'jezero') {
-        const left = z.side === 'vlevo' && !small, q = small ? .6 : 1;
+        const left = z.side === 'vlevo', q = small ? .6 : 1;
         const edge = left ? 0 : width, s = left ? 1 : -1, w = region + 4;
         const lake = g => `M${edge} ${y - (78 + g) * q}C${edge + s * w * .5} ${y - (92 + g) * q} ${edge + s * (w * .8 + g * q)} ${y - 60 * q} ${edge + s * (w * .84 + g * q)} ${y - 8 * q}S${edge + s * w * .62} ${y + (84 + g) * q} ${edge} ${y + (70 + g) * q}Z`;
         ground += `<path d="${lake(9)}" fill="#c4ae7c"/><path d="${lake(0)}" fill="#5f9fb0"/><path d="${lake(-14)}" fill="#478a9f"/>`;
@@ -198,7 +239,7 @@
         const c = centre(z.side);
         ford = {
           y, edge, s,
-          spot: small ? { x: width - 3 * scale / .44, y: y + 130 * scale / .44, a: -1.6 } : region < 200 ? { x: 30, y: y + 198, a: -1.5 } : { x: Math.max(50, c - 117), y: y + 198, a: -1.31 },
+          spot: small ? { x: edge + s * 3 * scale / .44, y: y + 130 * scale / .44, a: -1.54 } : region < 200 ? { x: 30, y: y + 198, a: -1.5 } : { x: Math.max(50, c - 117), y: y + 198, a: -1.31 },
         };
       } else {
         const size = [1, .82, 1.1][(i + k) % 3] * (name === 'duna' ? 1.2 : 1);
@@ -320,6 +361,8 @@
     tracks = pieces.map((p, i) => ({ ...p, el: svg.querySelector('.koleje').children[i], shown: -1 }));
 
     prepareRescue();
+    preparePit(small);
+    endWave();
     parked = calm;
     folding = 0;
     length = calm ? total : target();
@@ -354,11 +397,13 @@
     return lo / (table.length - 1) * total;
   }
 
+  let pose = { x: 0, a: 0 };
   let parked = calm, folding = 0, running = false, before = 0;
   function draw() {
     const f = length / total * (table.length - 1), i = Math.max(0, Math.min(table.length - 2, Math.floor(f))), t = f - i;
     const a = ride[i], b = ride[i + 1];
     const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, angle = a.a + (b.a - a.a) * t;
+    pose = { x, a: angle };
     const ahead = table[Math.min(table.length - 1, i + 8)].a;
     const shake = rescue && rescue.stuck ? Math.sin(performance.now() / 38) * .035 : 0;
     const turn = `rotate(${angle + shake}rad) scale(${scale})`;
@@ -471,6 +516,117 @@
     car.classList.toggle('zapadla', r.stuck);
   }
 
+  // ---------- píchlé kolo na začátku prvního bláta ----------
+  let pit = null, pitArmed = true, pitStop = null;
+  // cesty řidiče kolem auta, v souřadnicích auta (dopředu je +x, vpravo je +y)
+  const walks = {
+    ven: [[6, -26], [0, -36], [-52, -36], [-68, -18], [-66, 0]],
+    kKolu: [[-66, 0], [-68, 22], [-50, 36], [16, 40], [34, 38]],
+    zpet: [[4, 42], [-50, 36], [-68, 20], [-66, 0]],
+    dovnitr: [[-66, 0], [-68, -18], [-52, -36], [0, -36], [6, -26]],
+  };
+  function along(points, t) {
+    const parts = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
+    let rest = parts.reduce((a, b) => a + b) * Math.min(.9999, Math.max(0, t)), i = 0;
+    while (rest > parts[i]) rest -= parts[i++];
+    const [a, b] = [points[i], points[i + 1]], k = rest / parts[i];
+    return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, a: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI };
+  }
+  const show = (el, on) => { el.style.visibility = on ? 'visible' : 'hidden'; };
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+
+  function preparePit(small) {
+    endPit();
+    const mud = zones.find(z => z.land === 'les');
+    pitStop = mud ? { y: mud.top + (small ? 75 : 125) } : null;
+    if (pitStop) pitStop.l = table.findIndex(p => p.y >= pitStop.y) / (table.length - 1) * total;
+  }
+  function endPit() {
+    pit = null;
+    car.classList.remove('ceka');
+    show(crew.servis, false);
+    ['syk', 'hever', 'stare', 'nove', 'ridic'].forEach(n => show(crew[n], false));
+    show(crew.prave, true);
+    show(crew.rezerva, true);
+  }
+
+  function playPit(dt) {
+    const t = pit.t += dt;
+    length = pitStop.l;
+    car.classList.add('ceka');
+    show(crew.syk, t < 1.3);
+    show(crew.hever, t > 3.9 && t < 6.1);
+    show(crew.rezerva, t < 2.3 || t > 7.7);
+    show(crew.prave, t < 4.6 || t > 5.4);
+
+    let man = null, run = true;
+    if (t > .8 && t < 2.1) man = along(walks.ven, (t - .8) / 1.3);
+    else if (t >= 2.1 && t < 2.4) { man = { x: -66, y: 0, a: 0 }; run = false; }
+    else if (t >= 2.4 && t < 3.8) man = along(walks.kKolu, (t - 2.4) / 1.4);
+    else if (t >= 3.8 && t < 6.1) { man = { x: 27, y: 37, a: -90 + Math.sin(t * 16) * 14 }; run = false; }
+    else if (t >= 6.1 && t < 7.5) man = along(walks.zpet, (t - 6.1) / 1.4);
+    else if (t >= 7.5 && t < 7.8) { man = { x: -66, y: 0, a: 0 }; run = false; }
+    else if (t >= 7.8 && t < 9.1) man = along(walks.dovnitr, (t - 7.8) / 1.3);
+    show(crew.ridic, !!man);
+    if (man) {
+      crew.ridic.setAttribute('transform', `translate(${man.x} ${man.y}) rotate(${man.a})`);
+      const step = run ? Math.sin(t * 24) * 4 : 0;
+      crew.nohy.children[0].setAttribute('transform', `translate(${step} 0)`);
+      crew.nohy.children[1].setAttribute('transform', `translate(${-step} 0)`);
+    }
+    // kolo v rukou se nese před tělem a při pohledu shora je vidět jen z hrany
+    const carried = () => `translate(${man.x + Math.cos(man.a * Math.PI / 180) * 11} ${man.y + Math.sin(man.a * Math.PI / 180) * 11}) rotate(${man.a}) scale(.5 1)`;
+    const lying = p => `translate(${p[0]} ${p[1]})`;
+    show(crew.nove, t > 2.3 && t < 5.4);
+    if (t > 2.3 && t < 5.4) crew.nove.setAttribute('transform', t < 3.8 ? carried() : lying(mix(mix([42, 40], [50, 36], (t - 3.8) / .2), [28, 22], (t - 5) / .4)));
+    show(crew.stare, t > 4.6 && t < 7.7);
+    if (t > 4.6 && t < 7.7) crew.stare.setAttribute('transform', t < 6.1 ? lying(mix([28, 22], [4, 42], (t - 4.6) / .4)) : carried());
+    if (t > 9.3) endPit();
+  }
+
+  // ---------- klik na auto: David, Jenka a dcera vylezou a zamávají ----------
+  let wave = null;
+  function poseFamily(t) {
+    // každý vyleze ze svých dveří, chvíli mává a zase nastoupí; postavy stojí vždy vzhůru k návštěvníkovi
+    const big = scale < .6 ? 1.6 : scale < 1 ? 1.25 : 1, far = big > 1 ? 1.12 : 1, camping = layer.classList.contains('v-cili');
+    const places = [
+      { from: [8, -20], to: [8, -46 * far], size: 1 },
+      camping ? { from: [40, 8], to: [72 * far, 20], size: .95 } : { from: [8, 20], to: [8, 46 * far], size: .95 },
+      { from: [-46, 0], to: [-74 * far, 0], size: .74 },
+    ];
+    const angle = pose.a * 180 / Math.PI;
+    // kdo by na mobilu stál za okrajem stránky, postaví se před auto
+    const room = 18 * big * scale, outside = ([px, py]) => {
+      const x = pose.x + (Math.cos(pose.a) * px - Math.sin(pose.a) * py) * scale;
+      return x < room || x > main.clientWidth - room;
+    };
+    places.slice(0, 2).forEach(p => {
+      const side = Math.sign(p.to[1]);
+      if (outside(p.to)) p.to = [[72 * far, side * 20], [78 * far, 0], [78 * far, -side * 20]].find(to => !outside(to)) || [78 * far, 0];
+    });
+    familyBox.style.visibility = 'visible';
+    car.querySelector('.dvere').style.visibility = camping ? 'hidden' : 'inherit';
+    family.forEach((el, i) => {
+      const { from, to, size } = places[i], k = Math.max(0, Math.min(1, (t - i * .15) / .5, (4.9 - t - i * .1) / .45)), e = ease(k);
+      const hop = Math.abs(Math.sin(k * Math.PI)) * 3 + (k === 1 ? Math.abs(Math.sin(t * 5 + i)) * 1.5 : 0);
+      el.setAttribute('transform', `translate(${from[0] + (to[0] - from[0]) * e} ${from[1] + (to[1] - from[1]) * e}) rotate(${-angle}) translate(0 ${-hop}) scale(${size * big * (.3 + .7 * e)})`);
+      el.style.opacity = Math.min(1, k * 4);
+      el.querySelector('.mava').setAttribute('transform', `rotate(${Math.sin(t * 11 + i * 1.3) * 24 - 4} 8 3)`);
+    });
+  }
+  function endWave() {
+    wave = null;
+    familyBox.style.visibility = 'hidden';
+  }
+  car.querySelector('.klik').addEventListener('click', () => {
+    if (wave || rescue || pit || !table.length) return;
+    wave = { t: 0, y: scrollY };
+    if (calm) {
+      poseFamily(2);
+      setTimeout(endWave, 4000);
+    } else go();
+  });
+
   function frame(now) {
     const dt = Math.min(.05, Math.max(0, now - before) / 1000);
     before = now;
@@ -478,7 +634,14 @@
     // kdo odscrolluje pryč, na vyproštění nečeká
     if (rescue && Math.abs(goalY - plan.y) > innerHeight * .75) endRescue();
     if (rescue) playRescue(dt);
-    if (!rescue) {
+    if (pit && Math.abs(goalY - pitStop.y) > innerHeight * .75) endPit();
+    if (pit) playPit(dt);
+    if (wave && Math.abs(scrollY - wave.y) > innerHeight * .5) endWave();
+    if (wave) {
+      wave.t += dt;
+      if (wave.t > 4.9) endWave(); else poseFamily(wave.t);
+    }
+    if (!rescue && !pit && !wave) {
       // po vytažení auto necouvá zpátky do louže, dokud návštěvník nescrolluje nad ni
       if (hold && goal < hold && goal > plan.stuck - 60 * scale) goal = hold; else hold = 0;
       // před odjezdem z tábořiště nebo z cíle se nejdřív složí stany
@@ -497,8 +660,17 @@
           rescue = { t: 0, stuck: true, again: helperParked };
         }
       }
+      if (pitStop) {
+        if (length < pitStop.l - 120 * scale) pitArmed = true;
+        if (pitArmed && was < pitStop.l && length >= pitStop.l && goalY - pitStop.y < innerHeight * .5) {
+          pitArmed = false;
+          length = pitStop.l;
+          pit = { t: 0 };
+          show(crew.servis, true);
+        }
+      }
       if (length === goal && (length > total - 4 || (camp && Math.abs(length - camp.l) < 3))) { parked = true; folding = 0; }
-      running = !!rescue || length !== goal;
+      running = !!rescue || !!pit || !!wave || length !== goal;
     }
     draw();
     if (running) requestAnimationFrame(frame);

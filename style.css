@@ -115,8 +115,14 @@ main { position: relative; }
 .zapadla .strik, .klouze .strik { opacity: 1; }
 .klouze .strik { fill: #bcd0dd; }
 .zapadla .strik circle, .klouze .strik circle { animation: strik .5s linear infinite; }
+.rodina { visibility: hidden; }
+.klik { pointer-events: all; cursor: pointer; }
+@media (max-width: 900px) { .klik { y: -50px; height: 100px; } }
+.servis > * { visibility: hidden; }
+.syk circle { animation: syk .9s linear infinite; }
 .zelena { visibility: hidden; }
 .zelena.jede { visibility: visible; }
+@keyframes syk { from { opacity: .8; transform: none; } to { opacity: 0; transform: translateY(16px); } }
 @keyframes blik { from { opacity: 1; } to { opacity: 0; } }
 @keyframes strik { from { opacity: 1; transform: translateX(8px); } to { opacity: 0; transform: translateX(-26px); } }
 .vuz::before, .vuz::after { content: ''; position: absolute; left: 50%; top: 50%; width: 130px; height: 84px; margin: -42px -65px; border: 3px solid #d9f1f4; border-radius: 50%; opacity: 0; }
@@ -135,7 +141,11 @@ main { position: relative; }
   .hero { min-height: 0; background: #a9cdf0; }
   .hero-text { width: auto; padding-right: var(--gutter); }
   .s-trasou { --pruh: 92px; }
-  .s-trasou [data-strana] { padding-left: var(--gutter); padding-right: calc(var(--pruh) + 8px); }
+  .s-trasou [data-strana=vpravo] { padding-right: calc(var(--pruh) + 8px); }
+  .s-trasou [data-strana=vlevo] { padding-left: calc(var(--pruh) + 8px); }
+  .s-trasou { --odbocka: 100px; }
+  .s-trasou [data-teren=les], .s-trasou [data-teren=brod] { padding-bottom: var(--odbocka); }
+  .s-trasou [data-teren=snih], .s-trasou [data-teren=tabor] { padding-top: var(--odbocka); }
   .hero img { position: static; grid-area: 2 / 1; height: auto; aspect-ratio: 4 / 3; object-position: 85% 50%; }
   .split, .quotes, .contact { grid-template-columns: minmax(0, 1fr); }
   .flip > img { order: 1; }
@@ -143,7 +153,7 @@ main { position: relative; }
 }
 @media (max-width: 640px) {
   html { scroll-padding-top: 104px; }
-  .s-trasou { --pruh: 56px; }
+  .s-trasou { --pruh: 56px; --odbocka: 80px; }
   header nav { width: 100%; justify-content: space-between; gap: 8px; font-size: 15px; }
   .photos, .cards { grid-template-columns: minmax(0, 1fr); }
 }
