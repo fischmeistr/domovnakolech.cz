@@ -124,6 +124,16 @@
   }).join(' ');
 
   // plameny při pohledu shora: jazyky šlehají od středu ven a stáčejí se
+  // stín stanu od ohně: od krajních rohů paprskem kousek za okraj záře (střed ohně je v počátku)
+  const tentShadow = (x, y, deg) => {
+    const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), mid = Math.atan2(y, x);
+    const rays = [[-14, -10], [14, -10], [14, 10], [-14, 10]].map(([u, v]) => {
+      const px = x + u * c - v * s, py = y + u * s + v * c;
+      return { px, py, a: Math.atan2(py, px), r: Math.hypot(px, py) };
+    }).sort((p, q) => (p.a - mid) - (q.a - mid));
+    const [p, q] = [rays[0], rays[3]], edge = ({ a }) => `${(51 * Math.cos(a)).toFixed(1)} ${(51 * Math.sin(a)).toFixed(1)}`;
+    return `M${p.px.toFixed(1)} ${p.py.toFixed(1)}L${edge(p)}A51 51 0 0 1 ${edge(q)}L${q.px.toFixed(1)} ${q.py.toFixed(1)}Z`;
+  };
   const blaze = (n, long, base, twist) => {
     const point = (radius, a) => `${(radius * Math.cos(a)).toFixed(1)} ${(radius * Math.sin(a)).toFixed(1)}`, step = 2 * Math.PI / n;
     return `M${point(base, 0)}${Array.from({ length: n }, (_, i) => {
@@ -149,8 +159,9 @@
     zavej: '<path d="M-44 14Q-26-20 6-18Q36-16 46 12Q22 0 2 2Q-22 4-44 14Z" fill="#eef4f8"/><path d="M-44 14Q-22 4 2 2Q22 0 46 12Q26 8 6 11Q-16 14-44 14Z" fill="#bfd2df"/>',
     les: pine('#33472f', '#456040', '#5d7b52', '#0005'),
     snih: pine('#3f6350', '#7da08d', '#f4f9fa', '#7fa0b84d'),
-    ohen: `<g class="zare"><circle class="zar" r="46" fill="#ff9a3c" opacity=".22"/></g><g transform="translate(-20 -20) rotate(-35)"><rect x="-14" y="-10" width="28" height="20" fill="#e0a63a"/><rect x="-14" y="0" width="28" height="10" fill="#b57f22"/></g>
-      <g transform="translate(22 -16) rotate(40)"><rect x="-14" y="-10" width="28" height="20" fill="#8fa3ab"/><rect x="-14" y="0" width="28" height="10" fill="#687b83"/></g>
+    ohen: `<g class="zare" transform="translate(0 8)"><circle class="zar" r="43" fill="#ff9a3c" opacity=".22"/><path d="${tentShadow(-20, -28, -35)}${tentShadow(22, -24, 40)}" fill="#140c05" opacity=".62"/></g>
+      <g transform="translate(-20 -20) rotate(-35)"><rect x="-14" y="-10" width="28" height="20" fill="#e0a63a"/><rect x="-14" y="0" width="28" height="10" fill="#b57f22"/><path class="zare" d="M-14 0H14V10H-14Z" fill="#ffc46b" fill-opacity=".45"/></g>
+      <g transform="translate(22 -16) rotate(40)"><rect x="-14" y="-10" width="28" height="20" fill="#8fa3ab"/><rect x="-14" y="0" width="28" height="10" fill="#687b83"/><path class="zare" d="M-14 0H14V10H-14Z" fill="#ffc46b" fill-opacity=".45"/></g>
       <g transform="translate(0 8) scale(.78)">
         <circle r="13" fill="#1d1712"/><g fill="#77776c" stroke="#0004">${Array.from({ length: 9 }, (_, i) => `<circle cx="${(13.5 * Math.cos(i * .698)).toFixed(1)}" cy="${(13.5 * Math.sin(i * .698)).toFixed(1)}" r="${3.6 + i % 3 * .5}"/>`).join('')}</g>
         <path d="M-9-5L9 5M-8 6L8-6M-1-10L1 10" stroke="#4a321f" stroke-width="4" stroke-linecap="round"/><path d="M-9-5L9 5M-8 6L8-6" stroke="#6d4a2c" stroke-width="1.3" stroke-linecap="round"/>
@@ -312,7 +323,7 @@
       const x = spot.left - box.left + spot.width / 2, k = spot.width / 118, end = width - region / 2;
       const put = (name, dx, dy, size) => `<g transform="translate(${x + dx * k} ${siteY + dy * k}) scale(${size * k})">${things[name]}</g>`;
       clearing += `<path d="M${x - 44 * k} ${siteY + 4 * k}Q${x - 42 * k} ${siteY - 34 * k} ${x + 8 * k} ${siteY - 33 * k}L${end} ${siteY - 30 * k}V${siteY + 34 * k}L${x + 8 * k} ${siteY + 40 * k}Q${x - 42 * k} ${siteY + 40 * k} ${x - 44 * k} ${siteY + 4 * k}Z" fill="#3f2d1a"/>`;
-      objects += put('les', -26, -42, .5) + put('les', 8, -50, .38) + put('les', -40, 40, .42) + put('ohen', 4, 5, .72);
+      objects += put('les', -26, -42, .5) + put('les', 8, -50, .38) + put('les', -40, 40, .42) + put('ohen', 4, 2, .72);
     }
 
     svg.setAttribute('width', width);
