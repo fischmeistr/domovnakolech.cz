@@ -11,6 +11,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://domovnakolech.cz/">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("s-trasou")</script>
+<script src="trasa.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -36,7 +38,7 @@
 </section>
 
 <div id="produkty">
-<section class="band sand">
+<section class="band sand" data-teren="pisek" data-strana="vpravo">
   <div class="split">
     <div>
       <h2>Střešní stan přesně pro vaše auto</h2>
@@ -52,7 +54,7 @@
   </div>
 </section>
 
-<section class="band dark">
+<section class="band dark" data-teren="les" data-strana="vpravo">
   <div class="split flip">
     <img class="tall" loading="lazy" src="img/autokapsar.jpg" width="1280" height="960" alt="Šedo-oranžový okenní autokapsář v Toyotě">
     <div>
@@ -66,7 +68,7 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" data-teren="snih" data-strana="vlevo">
   <h2>Vestavby od bedny s&nbsp;kuchyňkou po celé obytné auto</h2>
   <p class="lead">Každou vestavbu stavíme podle toho, jak cestujete. Stačí vám pár šuplíků, nebo chcete spát, vařit a&nbsp;topit? Zvládneme obojí.</p>
   <div class="photos">
@@ -81,7 +83,7 @@
   </dl>
 </section>
 
-<section class="band sand">
+<section class="band sand" data-teren="brod" data-strana="vlevo">
   <h2>Další výrobky z&nbsp;dílny</h2>
   <div class="cards">
     <article><img loading="lazy" src="img/motobrasny.jpg" width="1400" height="1050" alt="Motorka s textilními brašnami"><h3>Motobrašny</h3><p>Brašny Perko z&nbsp;českého materiálu Betexin, včetně nosiče.</p></article>
@@ -92,7 +94,7 @@
 </section>
 </div>
 
-<section class="band dark" id="reference">
+<section class="band dark" id="reference" data-teren="tabor" data-strana="vpravo">
   <h2>Co říkají ti, kdo s&nbsp;námi jezdí</h2>
   <div class="quotes">
     <blockquote class="big"><p>Spaní na střeše nemá chybu a&nbsp;podle nás je stan bytelnější než předražená Maggiolina. Včera bez úhony přečkal silnou vichřici.</p><cite>Bruno Bo, střešní stan</cite></blockquote>
@@ -101,7 +103,7 @@
   </div>
 </section>
 
-<section class="band" id="o-nas">
+<section class="band" id="o-nas" data-teren="dilna" data-strana="vpravo">
   <div class="split">
     <div>
       <h2>Jsme David a&nbsp;Jenka Kolářovi</h2>
@@ -117,7 +119,7 @@
   </div>
 </section>
 
-<section class="band orange" id="kontakt">
+<section class="band orange" id="kontakt" data-teren="cil" data-strana="vpravo">
   <h2>Řekněte nám, kam se chystáte</h2>
   <div class="contact">
     <div><h3>David Kolář</h3><p>Technická řešení, poradenství, objednávky</p><a class="tel" href="tel:+420605587299">605&nbsp;587&nbsp;299</a></div>
