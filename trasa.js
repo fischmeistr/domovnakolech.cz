@@ -17,11 +17,7 @@
         <linearGradient id="lak" x2="0" y2="1"><stop offset="0" stop-color="#e6d3a8"/><stop offset="1" stop-color="#bfa674"/></linearGradient>
       </defs>
       <g class="svetla"><path d="M45-17L190-62V26L45-9ZM45 9L190-26V62L45 17Z" fill="url(#svetlo)"/></g>
-      <g class="rozlozeno">
-        <path d="M-38 18H18V64H-38Z" fill="#f3e6bf"/><path d="M-38 41H18V64H-38Z" fill="#d3bd8a"/><path d="M-38 41H18" stroke="#8d7950" stroke-width="2"/>
-        <path d="M-18 60L-10 46L-2 60Z" fill="#4a4a3c"/>
-        <path d="M-15 64V82M-5 64V82M-15 70H-5M-15 76H-5" stroke="#d9dcdc" stroke-width="2" fill="none"/>
-      </g>
+      <g class="strik" fill="#6d6a4c">${[[-46, -22], [-52, -27], [-58, -20], [-46, 22], [-53, 27], [-59, 19], [14, -26], [14, 26]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" style="animation-delay:${-i * .13}s"/>`).join('')}</g>
       <g fill="#1a1b18"><rect x="-39" y="-25" width="20" height="8" rx="3"/><rect x="-39" y="17" width="20" height="8" rx="3"/>
         <rect class="kolo" x="18" y="-25" width="20" height="8" rx="3"/><rect class="kolo" x="18" y="17" width="20" height="8" rx="3"/></g>
       <rect x="-54" y="-8" width="9" height="16" rx="3" fill="#1a1b18"/>
@@ -37,6 +33,26 @@
         <path d="M-37-17V17M-24-17V17M-7-17V17M6-17V17" stroke="#6b5c3a" stroke-width="1.5"/></g>
       <path d="M-47-18V-12M-47 12V18" stroke="#d33a22" stroke-width="3"/>
       <path d="M48-17V-10M48 10V17" stroke="#fff3c4" stroke-width="3"/>
+      <g class="blinkry" fill="#ff9d1c"><circle cx="46" cy="-19" r="4"/><circle cx="46" cy="19" r="4"/><circle cx="-46" cy="-19" r="4"/><circle cx="-46" cy="19" r="4"/></g>
+      ${[-45, -14].map((x, i) => `<g class="stan" style="--zpozdeni:${i * .35}s" transform="translate(${x} 0)">
+        <g class="stan-strecha"><rect y="-19" width="29" height="37" rx="2" fill="#c9b27d"/><path d="M0-19L14.5-9L29-19Z" fill="#a08a58"/></g>
+        <g class="stan-vyklop"><path d="M9 54V76M19 54V76M9 60H19M9 66H19M9 72H19" stroke="#dfe3e3" stroke-width="2" fill="none"/>
+          <path d="M-2 18H31V58Q14 62-2 58Z" fill="#0003" transform="translate(5 -3)"/>
+          <rect y="17" width="29" height="39" rx="2" fill="#f4e8c4"/><path d="M0 56L14.5 43L29 56Z" fill="#d8c48f"/><path d="M8 56L14.5 47L21 56Z" fill="#4a4a3c"/>
+          <path d="M0 18H29" stroke="#8d7950" stroke-width="2.5"/></g></g>`).join('')}
+    </svg></div>
+    <div class="auto zelena"><svg viewBox="-60 -40 120 80">
+      <defs><linearGradient id="zelen" x2="0" y2="1"><stop offset="0" stop-color="#5c8a55"/><stop offset="1" stop-color="#31552f"/></linearGradient></defs>
+      <rect x="-45" y="-12" width="98" height="46" rx="8" fill="#0004"/>
+      <g fill="#1a1b18"><rect x="-41" y="-26" width="21" height="9" rx="3"/><rect x="-41" y="17" width="21" height="9" rx="3"/><rect x="19" y="-26" width="21" height="9" rx="3"/><rect x="19" y="17" width="21" height="9" rx="3"/></g>
+      <path d="M-46-22H36Q47-21 48-12V12Q47 21 36 22H-46Q-50 22-50 18V-18Q-50-22-46-22Z" fill="url(#zelen)"/>
+      <rect x="46" y="-20" width="6" height="40" rx="2" fill="#23251f"/><rect x="50" y="-5" width="4" height="10" fill="#9aa0a0"/><rect x="-54" y="-19" width="5" height="38" rx="2" fill="#23251f"/>
+      <path d="M22-14H43M22 14H43M24-5H42M24 5H42" stroke="#274626" stroke-width="1.5"/>
+      <path d="M12-19Q21 0 12 19L19 18Q27 0 19-18Z" fill="#22323a"/><path d="M-44-17Q-48 0-44 17L-40 16V-16Z" fill="#22323a"/>
+      <path d="M13-27H18V-21H13ZM13 21H18V27H13Z" fill="#23251f"/><path d="M16-20H30V-23H14Z" fill="#23251f"/>
+      <g fill="none" stroke="#1d1f1a" stroke-width="2"><rect x="-38" y="-16" width="46" height="32" rx="2"/><path d="M-30-16V16M-22-16V16M-14-16V16M-6-16V16M2-16V16"/></g>
+      <circle cx="-26" cy="0" r="11" fill="#1a1b18"/><circle cx="-26" cy="0" r="5" fill="#8f9694"/><rect x="-10" y="-12" width="14" height="10" rx="1" fill="#c23b22"/><rect x="-10" y="1" width="14" height="10" rx="1" fill="#4b5a3a"/>
+      <path d="M-50-19V-12M-50 12V19" stroke="#d33a22" stroke-width="3"/><path d="M48-18V-11M48 11V18" stroke="#fff3c4" stroke-width="3"/>
     </svg></div>`;
   main.append(layer);
 
@@ -44,6 +60,7 @@
   const car = layer.querySelector('.vuz');
   const shadow = layer.querySelector('.stin');
   const wheels = layer.querySelectorAll('.kolo');
+  const helper = layer.querySelector('.zelena');
 
   // ---------- krajina (vše při pohledu shora, slunce svítí zleva nahoře) ----------
   const star = (n, outer, inner, turn = 0) => Array.from({ length: n * 2 }, (_, i) => {
@@ -63,7 +80,9 @@
     kamen: rock('#a08c65', '#c9b58a', '#0002'),
     skala: rock('#8b9296', '#c3cacc', '#5f7f9640'),
     trava: '<g fill="none" stroke="#8a8a45" stroke-width="3" stroke-linecap="round"><path d="M-16 8Q-18-4-26-8M-14 8Q-13-6-14-14M-12 8Q-8-2-2-6"/><path d="M12 20Q10 10 4 6M14 20Q15 8 15 2M16 20Q20 11 26 9"/></g>',
-    duna: '<g fill="none" stroke="#b99f6c" stroke-width="3" stroke-linecap="round"><path d="M-34-12Q-12-28 8-14T36-16"/><path d="M-28 4Q-8-10 10 2T38 0"/><path d="M-32 20Q-12 6 6 18T30 17"/></g>',
+    duna: `<path d="M-46 16Q-30-26 6-24Q38-20 48 14Q24-2 4 0Q-22 2-46 16Z" fill="#efdfb9"/><path d="M-46 16Q-22 2 4 0Q24-2 48 14Q30 8 8 12Q-14 16-46 16Z" fill="#b99d66"/>
+      <g fill="none" stroke="#cdb581" stroke-width="2" stroke-linecap="round"><path d="M-22-6Q-6-17 14-14"/><path d="M-10-1Q4-9 24-6"/></g>`,
+    zavej: '<path d="M-44 14Q-26-20 6-18Q36-16 46 12Q22 0 2 2Q-22 4-44 14Z" fill="#eef4f8"/><path d="M-44 14Q-22 4 2 2Q22 0 46 12Q26 8 6 11Q-16 14-44 14Z" fill="#bfd2df"/>',
     les: pine('#33472f', '#456040', '#5d7b52', '#0005'),
     snih: pine('#3f6350', '#7da08d', '#f4f9fa', '#7fa0b84d'),
     ohen: `<circle class="zar" r="46" fill="#ff9a3c" opacity=".22"/><g transform="translate(-20 -20) rotate(-35)"><rect x="-14" y="-10" width="28" height="20" fill="#e0a63a"/><rect x="-14" y="0" width="28" height="10" fill="#b57f22"/></g>
@@ -71,21 +90,44 @@
       <g fill="#77776c"><circle cx="-9" cy="6" r="4"/><circle cx="9" cy="6" r="4"/><circle cx="0" cy="15" r="4"/><circle cx="-7" cy="13" r="3"/><circle cx="7" cy="13" r="3"/><circle cx="0" cy="-2" r="4"/></g>
       <polygon class="plamen" points="${star(6, 9, 4)}" transform="translate(0 6)" fill="#ffb02e"/>`,
     dilna: `<path d="M-38-34H36V36H-38Z" transform="translate(10 11)" fill="#0002"/><path d="M-38-34H36V1H-38Z" fill="#b5583a"/><path d="M-38 1H36V36H-38Z" fill="#8c3f28"/>
-      <path d="M-38-22H36M-38-10H36M-38 13H36M-38 25H36" stroke="#0002" stroke-width="2"/><path d="M-38 1H36" stroke="#d98a6a" stroke-width="3"/><rect x="12" y="-24" width="11" height="13" fill="#e9e2d6"/><rect x="15" y="-21" width="5" height="7" fill="#333"/>`,
-    strom: '<g><circle cx="9" cy="10" r="26" fill="#0002"/><circle r="26" fill="#5d7a3c"/><circle cx="-5" cy="-6" r="18" fill="#7c9a4e"/><circle cx="-9" cy="-10" r="8" fill="#9ab766"/></g>',
+      <path d="M-38-22H36M-38-10H36M-38 13H36M-38 25H36" stroke="#0002" stroke-width="2"/><path d="M-38 1H36" stroke="#d98a6a" stroke-width="3"/><path d="M-38-34H36V-14Q24-8 14-15T-8-12T-26-15T-38-10Z" fill="#f6fafc"/><path d="M-38 36V26Q-24 20-12 27T14 25T36 27V36Z" fill="#dbe7ee"/><rect x="12" y="-24" width="11" height="13" fill="#e9e2d6"/><rect x="15" y="-21" width="5" height="7" fill="#333"/>`,
   };
   const scenery = {
-    pisek: ['trava', 'kamen', 'duna'],
+    pisek: ['duna', 'kamen', 'duna'],
     les: ['les', 'les', 'les'],
     snih: ['snih', 'skala', 'snih'],
-    brod: ['kamen', 'jezero', 'trava'],
+    brod: ['jezero', 'duna', 'kamen'],
     tabor: ['ohen', 'les', 'les'],
-    dilna: ['strom', 'dilna', 'strom'],
+    dilna: ['snih', 'dilna', 'snih'],
     cil: ['trava'],
   };
+  const mates = { les: 'les', snih: 'zavej', skala: 'snih', kamen: 'trava', trava: 'kamen', ohen: 'les', duna: 'duna' };
+
+  // ---------- povrchy cesty ----------
+  const surfaces = {
+    pisek: { rough: 3, edge: '#cbb482', road: '#eadab2', track: '#a78b56' },
+    blato: { rough: 7, edge: '#3a2b1a', road: '#5b4127', track: '#23170c' },
+    snih: { rough: 4, edge: '#c3d5e1', road: '#e3ecf2', track: '#94abbb' },
+    hlina: { rough: 4, edge: '#d9661a', road: '#c25a15', track: '#7d3508' },
+    asfalt: { track: '#35383a' },
+  };
+  const surfaceOf = { pisek: 'pisek', les: 'blato', snih: 'snih', brod: 'pisek', tabor: 'blato', dilna: 'snih', cil: 'hlina' };
+  const wobble = n => (Math.sin(n * .9) + Math.sin(n * 2.3 + 1) + Math.sin(n * .37 + 4)) / 3;
+  const at = (p, side) => `${(p.x - Math.sin(p.a) * side).toFixed(1)} ${(p.y + Math.cos(p.a) * side).toFixed(1)}`;
+
+  // pás cesty s nerovnými okraji
+  function ribbon(from, to, half, rough) {
+    const left = [], right = [];
+    for (let i = from; i <= to; i += 2) {
+      left.push(at(table[i], half + rough * wobble(i)));
+      right.push(at(table[i], -half - rough * wobble(i + 77)));
+    }
+    return `M${left.join('L')}L${right.reverse().join('L')}Z`;
+  }
 
   // ---------- výpočet trasy ----------
-  let table = [], total = 0, length = 0, endY = 0, scale = 1, zones = [], tracks = [];
+  let table = [], total = 0, length = 0, endY = 0, scale = 1, zones = [], tracks = [], ford = null, goalY = 0;
+  let ride = [], slide = null, camp = null;
 
   function build() {
     const box = main.getBoundingClientRect();
@@ -103,48 +145,58 @@
       return { el, top: r.top - box.top, bottom: r.bottom - box.top, land: el.dataset.teren, side: el.dataset.strana };
     });
 
-    const points = [], slots = [];
+    const points = [], slots = [], crossings = [];
     zones.forEach((z, i) => {
       const c = centre(z.side), last = i === zones.length - 1;
       const cross = n => n && n.side !== z.side && !small;
       const from = cross(zones[i - 1]) ? z.top + 118 : z.top + (i ? 70 : 24);
       const to = last ? z.bottom - (small ? 60 : 130) : cross(zones[i + 1]) ? z.bottom - 118 : z.bottom - 70;
-      const n = Math.max(2, Math.round((to - from) / (small ? 170 : 210)));
+      if (cross(zones[i - 1])) crossings.push({ y0: points.at(-1)[1], y1: from, line: z.top, at: points.length });
+      const n = Math.max(z.land === 'brod' ? 3 : 2, Math.round((to - from) / (small ? 170 : 210)));
       for (let k = 0; k <= n; k++) {
         const y = from + (to - from) * k / n;
         const edge = k === 0 || k === n;
-        const dir = k % 2 ? 1 : -1;
+        const dir = (k % 2 ? 1 : -1) * (z.land === 'brod' ? -1 : 1);
         const x = c + (edge ? 0 : dir * amp);
         points.push([x, y]);
-        if (!edge && !small) slots.push({ z, k, n, y, x: c - dir * (region / 2 - 40), dir });
+        if (!edge && (!small || (z.land === 'brod' && k === 1))) slots.push({ z, k, n, y, x: c - dir * (region / 2 - 40), dir });
       }
     });
     endY = points.at(-1)[1];
 
     const d = points.reduce((s, [x, y], i) => {
       if (!i) return `M${x} ${y}`;
-      // přejezd na druhou stranu má delší táhla, aby zatáčky nebyly ostré
-      const [px, py] = points[i - 1], h = (y - py) * (Math.abs(x - px) > 300 ? .85 : .5);
-      return `${s}C${px} ${py + h} ${x} ${y - h} ${x} ${y}`;
+      const [px, py] = points[i - 1], c = crossings.find(k => k.at === i);
+      if (c) {
+        // sjezd na silnici, rovně po ní a zase odbočka dolů
+        const r = 84, e = Math.sign(x - px), k = .45 * r;
+        return `${s}V${c.line - r}C${px} ${c.line - k} ${px + e * k} ${c.line} ${px + e * r} ${c.line}H${x - e * r}C${x - e * k} ${c.line} ${x} ${c.line + k} ${x} ${c.line + r}V${y}`;
+      }
+      const m = (py + y) / 2;
+      return `${s}C${px} ${m} ${x} ${m} ${x} ${y}`;
     }, '');
 
     // rozmístění krajiny; jezero leží přes cestu a auto jím projede
     const count = new Map();
-    let ground = '', objects = '';
+    let ground = '', objects = '', clearing = '';
+    ford = null;
     slots.forEach(({ z, x, y, k, dir }) => {
       const i = count.get(z) || 0;
       count.set(z, i + 1);
       const list = scenery[z.land];
+      if (z.land === 'tabor' && !i) clearing += `<path d="M${x - 62} ${y - 6}Q${x - 58} ${y - 62} ${x + 8} ${y - 58}L${x + dir * 130} ${y - 66}V${y + 66}L${x + 4} ${y + 60}Q${x - 60} ${y + 56} ${x - 62} ${y - 6}Z" fill="#3f2d1a"/>`;
       let name = list[i % list.length];
       if (['jezero', 'ohen', 'dilna'].includes(name) && i > 2) name = list[0];
       if (name === 'jezero') {
-        const edge = z.side === 'vlevo' ? 0 : width, s = z.side === 'vlevo' ? 1 : -1, w = region + 4;
-        const lake = g => `M${edge} ${y - 78 - g}C${edge + s * w * .5} ${y - 92 - g} ${edge + s * (w * .8 + g)} ${y - 60} ${edge + s * (w * .84 + g)} ${y - 8}S${edge + s * w * .62} ${y + 84 + g} ${edge} ${y + 70 + g}Z`;
+        const left = z.side === 'vlevo' && !small, q = small ? .6 : 1;
+        const edge = left ? 0 : width, s = left ? 1 : -1, w = region + 4;
+        const lake = g => `M${edge} ${y - (78 + g) * q}C${edge + s * w * .5} ${y - (92 + g) * q} ${edge + s * (w * .8 + g * q)} ${y - 60 * q} ${edge + s * (w * .84 + g * q)} ${y - 8 * q}S${edge + s * w * .62} ${y + (84 + g) * q} ${edge} ${y + (70 + g) * q}Z`;
         ground += `<path d="${lake(9)}" fill="#c4ae7c"/><path d="${lake(0)}" fill="#5f9fb0"/><path d="${lake(-14)}" fill="#478a9f"/>`;
-        z.water = [y - 74, y + 66];
+        z.water = [y - 74 * q, y + 66 * q];
+        ford = { y, edge, s };
       } else {
-        const size = [1, .82, 1.1][(i + k) % 3];
-        const mate = { les: 'les', snih: 'snih', skala: 'snih', kamen: 'trava', trava: 'kamen', ohen: 'les' }[name];
+        const size = [1, .82, 1.1][(i + k) % 3] * (name === 'duna' ? 1.2 : 1);
+        const mate = mates[name];
         if (mate) objects += `<g transform="translate(${x - dir * 14} ${y - 62}) scale(.62)">${things[mate]}</g>`;
         objects += `<g transform="translate(${x} ${y}) scale(${size})">${things[name]}</g>`;
       }
@@ -152,14 +204,10 @@
 
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
-    svg.innerHTML = `
-      <path d="${d}" fill="none" stroke="#8a6d3f" stroke-opacity=".28" stroke-width="${road + 10}" stroke-linecap="round"/>
-      <path class="cesta" d="${d}" fill="none" stroke="#a5834f" stroke-opacity=".5" stroke-width="${road}" stroke-linecap="round"/>
-      <g class="voda">${ground}</g><g class="koleje" fill="none" stroke="#33291a" stroke-opacity=".62" stroke-width="${7 * scale}"></g>
-      ${objects}`;
+    svg.innerHTML = `<path class="osa" d="${d}" fill="none"/>`;
 
     // tabulka bodů trasy: délka, poloha a směr
-    const path = svg.querySelector('.cesta');
+    const path = svg.querySelector('.osa');
     total = path.getTotalLength();
     const steps = Math.ceil(total / 6);
     table = Array.from({ length: steps + 1 }, (_, i) => {
@@ -169,58 +217,273 @@
     table.forEach((p, i) => {
       const a = table[Math.max(0, i - 1)], b = table[Math.min(steps, i + 1)];
       p.a = Math.atan2(b.y - a.y, b.x - a.x);
+      p.v = p.y;
+    });
+    // na vodorovné silnici se posouvá podle ujeté vzdálenosti, ne podle výšky
+    crossings.forEach(({ y0, y1 }) => {
+      const from = table.findIndex(p => p.y >= y0), to = table.findIndex(p => p.y >= y1);
+      for (let i = from; i <= to; i++) table[i].v = y0 + (y1 - y0) * (i - from) / (to - from);
     });
 
-    // dvě vyjeté koleje se za autem postupně odkrývají
-    const group = svg.querySelector('.koleje');
-    group.innerHTML = [-1, 1].map(side => `<path d="M${table.map(p =>
-      `${(p.x - Math.sin(p.a) * 17 * scale * side).toFixed(1)} ${(p.y + Math.cos(p.a) * 17 * scale * side).toFixed(1)}`).join('L')}"/>`).join('');
-    tracks = [...group.children].map(el => {
-      const l = el.getTotalLength();
-      el.style.strokeDasharray = `${l} ${l}`;
-      return { el, l };
+    // smyk na sněhu: auto i koleje se vlní kolem osy cesty
+    ride = table;
+    slide = null;
+    const snow = zones.find(z => z.land === 'snih');
+    if (snow) {
+      const from = table.findIndex(p => p.y >= snow.top + (small ? 60 : 130)), to = table.findIndex(p => p.y >= snow.bottom - 40);
+      const waves = Math.max(2, Math.round((to - from) * 6 / (small ? 130 : 220)));
+      slide = [from, to];
+      ride = table.map((p, i) => {
+        if (i <= from || i >= to) return p;
+        const t = (i - from) / (to - from), f = Math.min(1, 6 * t, 6 * (1 - t)), w = t * waves * 2 * Math.PI;
+        const o = Math.sin(w) * 21 * f * scale;
+        return { x: p.x - Math.sin(p.a) * o, y: p.y + Math.cos(p.a) * o, a: p.a + Math.cos(w - .5) * .5 * f };
+      });
+    }
+
+    // zastávka v tábořišti
+    const night = zones.find(z => z.land === 'tabor');
+    camp = null;
+    if (night) {
+      const stop = slots.find(k => k.z === night);
+      // v úzkém pruhu zastaví až pod ohništěm, aby ho stany nezakryly
+      const y = stop ? stop.y + (region < 200 ? 85 : 0) : (night.top + night.bottom) / 2;
+      camp = { y, l: table.findIndex(p => p.y >= y) / steps * total };
+    }
+
+    // úseky cesty podle povrchu: v sekcích podle terénu, přejezdy přes stránku jsou asfaltové
+    const indexAt = y => { const i = table.findIndex(p => p.y >= y); return i < 0 ? steps : i; };
+    const parts = zones.map((z, i) => ({
+      type: surfaceOf[z.land], from: i ? indexAt(z.top) : 0, to: i < zones.length - 1 ? indexAt(z.bottom) : steps, zone: i,
+    }));
+    const roadHalf = small ? 13 : 28;
+    const highways = zones.filter((z, i) => i && zones[i - 1].side !== z.side).map(z => z.top);
+    highways.forEach(y => {
+      const from = indexAt(y - roadHalf), to = indexAt(y + roadHalf);
+      parts.forEach(p => {
+        if (p.from < from && p.to >= from && p.to <= to) p.to = from;
+        else if (p.from >= from && p.from <= to && p.type !== 'asfalt') p.from = to;
+      });
+      parts.push({ type: 'asfalt', from, to });
     });
+
+    // silnice vede vodorovně přes celou stránku přesně na hranici sekcí
+    const asphalt = highways.map(y => `<g stroke-width="${small ? 1.5 : 2.5}"><path d="M0 ${y}H${width}" stroke="#8b8674" stroke-width="${roadHalf * 2 + 8}"/><path d="M0 ${y}H${width}" stroke="#575b5d" stroke-width="${roadHalf * 2}"/>
+      <path d="M0 ${y - roadHalf + 4}H${width}M0 ${y + roadHalf - 4}H${width}" stroke="#eceae2"/><path d="M0 ${y}H${width}" stroke="#eceae2" stroke-dasharray="${small ? '11 9' : '22 18'}"/></g>`).join('');
+
+    let clips = '', roads = '', dirt = '';
+    parts.forEach(({ type, from, to, zone }) => {
+      const s = surfaces[type];
+      if (type === 'asfalt') return;
+      const z = zones[zone], a = Math.max(0, from - 9), b = Math.min(steps, to + 9);
+      clips += `<clipPath id="usek${zone}"><rect y="${z.top}" width="${width}" height="${z.bottom - z.top}"/></clipPath>`;
+      const k = scale, details = [];
+      for (let i = a + 5; i < b - 3; i += type === 'blato' ? 11 : 7) {
+        const p = table[i], o = wobble(i * 3) * road * .42, deg = p.a * 180 / Math.PI;
+        const place = `transform="translate(${at(p, o)}) rotate(${deg.toFixed(0)}) scale(${k})"`;
+        if (type === 'pisek') details.push(`<path d="M0-13Q5-6 0 0T0 13" ${place} fill="none" stroke="#cfb985" stroke-width="2"/>`);
+        if (type === 'blato') details.push(`<ellipse rx="${11 + 5 * wobble(i)}" ry="5" ${place} fill="${i % 2 ? '#6f7f83' : '#3b2917'}"/>`);
+        if (type === 'snih') details.push(`<circle r="${4 + 2 * wobble(i)}" transform="translate(${at(p, (i % 2 ? 1 : -1) * road * .56)}) scale(${k})" fill="#f7fbfd" stroke="#b9ccd9" stroke-width="1.5"/>`);
+        if (type === 'hlina') details.push(`<circle r="${3 + wobble(i)}" ${place} fill="#a84c10"/>`);
+      }
+      // na začátku i na konci povrchu roznesou kola kousky do sousedního úseku
+      [[from, -1, z.top], [to, 1, z.bottom]].forEach(([end, dir, line]) => {
+        const paved = highways.includes(line), n = paved ? 9 : 22, reach = paved ? 1 : .62;
+        for (let i = 0; i < n; i++) {
+          const o = end + dir * i * reach, p = table[Math.max(0, Math.min(steps, Math.round(o)))];
+          const past = Math.max(0, o - steps) - Math.max(0, -o), fade = 1 - i / n;
+          const side = wobble(i * 5 + end) * road * (paved ? .5 : .62);
+          const x = p.x - Math.sin(p.a) * side + Math.cos(p.a) * past * 6, y = p.y + Math.cos(p.a) * side + Math.sin(p.a) * past * 6;
+          if (y < zones[0].top + 6) continue;
+          dirt += `<ellipse cx="${x.toFixed(1)}" cy="${(y + wobble(i * 7 + 2) * 6 * k).toFixed(1)}" rx="${((3 + 7 * fade) * k).toFixed(1)}" ry="${((2 + 4 * fade) * k).toFixed(1)}" fill="${s.road}" opacity="${(.25 + .75 * fade).toFixed(2)}"/>`;
+        }
+      });
+      roads += `<g clip-path="url(#usek${zone})"><path d="${ribbon(a, b, road / 2 + 6 * k, s.rough * k)}" fill="${s.edge}"/><path d="${ribbon(a, b, road / 2, s.rough * k)}" fill="${s.road}"/>${details.join('')}</g>`;
+    });
+
+    svg.innerHTML = `<defs>${clips}</defs>${clearing}${roads}${asphalt}${dirt}<g class="koleje" fill="none" stroke-width="${7 * scale}"></g>
+      <g class="voda">${ground}</g>${objects}<path class="lano" fill="none" stroke="#f47b20" stroke-width="${4 * scale}" stroke-linecap="round"/>`;
+
+    // Vyjeté koleje jsou z krátkých dílků a vykreslí se jen ty, které už auto projelo.
+    // (Odkrývání přes stroke-dashoffset kreslilo v Safari koleje i před autem.)
+    const pieces = [];
+    parts.forEach(({ type, from, to }) => {
+      for (let i = from; i < to; i += 40) pieces.push({ from: i, to: Math.min(to, i + 40), type });
+    });
+    svg.querySelector('.koleje').innerHTML = pieces.map(p => `<path stroke="${surfaces[p.type].track}" stroke-opacity="${p.type === 'asfalt' ? .45 : .85}"/>`).join('');
+    tracks = pieces.map((p, i) => ({ ...p, el: svg.querySelector('.koleje').children[i], shown: -1 }));
+
+    prepareRescue();
+    parked = calm;
+    folding = 0;
     length = calm ? total : target();
+    if (length > total - 4 || (camp && Math.abs(length - camp.l) < 3)) parked = true;
     draw();
   }
 
   // ---------- pohyb ----------
+  function pause(y) {
+    // v tábořišti auto chvíli stojí, i když se stránka posouvá dál
+    if (!camp) return y;
+    const o = y - camp.y;
+    if (o < -200 || o > 340) return y;
+    if (o < -90) return camp.y - 200 + (o + 200) / 110 * 200;
+    if (o < 140) return camp.y;
+    return camp.y + (o - 140) / 200 * 340;
+  }
+
   function target() {
     const max = document.documentElement.scrollHeight - innerHeight;
     const top = main.getBoundingClientRect().top + scrollY;
     const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
     const end = (endY + top - max) / innerHeight;
     const y = scrollY + innerHeight * (.5 + (end - .5) * part ** 3) - top;
+    goalY = y;
+    const want = pause(y);
     let lo = 0, hi = table.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (table[mid].y < y) lo = mid + 1; else hi = mid;
+      if (table[mid].v < want) lo = mid + 1; else hi = mid;
     }
     return lo / (table.length - 1) * total;
   }
 
+  let parked = calm, folding = 0, running = false, before = 0;
   function draw() {
     const f = length / total * (table.length - 1), i = Math.max(0, Math.min(table.length - 2, Math.floor(f))), t = f - i;
-    const a = table[i], b = table[i + 1];
+    const a = ride[i], b = ride[i + 1];
     const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, angle = a.a + (b.a - a.a) * t;
     const ahead = table[Math.min(table.length - 1, i + 8)].a;
-    const turn = `rotate(${angle}rad) scale(${scale})`;
+    const shake = rescue && rescue.stuck ? Math.sin(performance.now() / 38) * .035 : 0;
+    const turn = `rotate(${angle + shake}rad) scale(${scale})`;
     car.style.transform = `translate(${x}px,${y}px) ${turn}`;
     shadow.style.transform = `translate(${x + 9 * scale}px,${y + 11 * scale}px) ${turn}`;
     wheels.forEach(w => { w.style.transform = `rotate(${Math.max(-.5, Math.min(.5, (ahead - angle) * 1.4))}rad)`; });
-    tracks.forEach(({ el, l }) => { el.style.strokeDashoffset = l * (1 - length / total); });
+    tracks.forEach(t => {
+      const end = Math.min(t.to, i);
+      if (t.shown === (end > t.from ? end : -1)) return;
+      t.shown = end > t.from ? end : -1;
+      t.el.setAttribute('d', t.shown < 0 ? '' : [-17, 17].map(o => `M${ride.slice(t.from, end + 1).map(p => at(p, o * scale)).join('L')}`).join(''));
+    });
     const zone = zones.find(z => y < z.bottom) || zones.at(-1);
     car.classList.toggle('noc', zone.el.classList.contains('dark'));
     car.classList.toggle('brodi', !!zone.water && y > zone.water[0] && y < zone.water[1]);
-    layer.classList.toggle('v-cili', length > total - 4);
+    const tent = parked && !folding;
+    layer.classList.toggle('v-cili', tent);
+    car.classList.toggle('kempuje', tent && !!camp && Math.abs(length - camp.l) < 3);
+    car.classList.toggle('klouze', running && !!slide && i > slide[0] + 6 && i < slide[1] - 6);
   }
 
-  let running = false, before = 0;
+  // ---------- zapadnutí v louži a vyproštění zeleným Land Cruiserem ----------
+  let rescue = null, armed = true, plan = null, hold = 0;
+  const rope = () => svg.querySelector('.lano');
+  const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+  const pointAt = l => table[Math.max(0, Math.min(table.length - 1, Math.round(l / total * (table.length - 1))))];
+
+  function spur(l, side, drop) {
+    // odbočka mezi trasou a okrajem stránky
+    const p = pointAt(l), reach = 120 * scale, path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const outX = ford.edge - ford.s * 90 * scale, outY = p.y + drop * scale;
+    path.setAttribute('d', `M${p.x} ${p.y}C${p.x + Math.cos(p.a) * reach} ${p.y + Math.sin(p.a) * reach} ${ford.edge + ford.s * 40 * scale} ${outY} ${outX} ${outY}`);
+    return { path, l: path.getTotalLength() };
+  }
+
+  function prepareRescue() {
+    endRescue();
+    plan = null;
+    if (!ford) return;
+    const stuck = table.findIndex(p => p.y >= ford.y + 4) / (table.length - 1) * total;
+    const gap = 150 * scale, pull = 175 * scale;
+    plan = { stuck, gap, pull, y: ford.y, arrive: spur(stuck + gap, 1, 210), leave: spur(stuck + gap + pull, 1, 190) };
+  }
+
+  function endRescue() {
+    rescue = null;
+    helper.classList.remove('jede');
+    car.classList.remove('zapadla', 'ceka');
+    if (rope()) rope().setAttribute('d', '');
+  }
+
+  function placeHelper(x, y, a) {
+    helper.style.transform = `translate(${x}px,${y}px) rotate(${a}rad) scale(${scale})`;
+    rescue.at = { x, y, a };
+  }
+  function onSpur({ path, l }, t) {
+    const d = l * t, p = path.getPointAtLength(d), a = path.getPointAtLength(Math.max(0, d - 2)), b = path.getPointAtLength(Math.min(l, d + 2));
+    placeHelper(p.x, p.y, Math.atan2(b.y - a.y, b.x - a.x));
+  }
+  function drawRope(t, slack) {
+    const c = pointAt(length), h = rescue.at, n = 53 * scale;
+    const x0 = h.x - Math.cos(h.a) * n, y0 = h.y - Math.sin(h.a) * n;
+    const x1 = x0 + (c.x + Math.cos(c.a) * n - x0) * t, y1 = y0 + (c.y + Math.sin(c.a) * n - y0) * t;
+    rope().setAttribute('d', `M${x0} ${y0}Q${(x0 + x1) / 2 + slack * scale} ${(y0 + y1) / 2} ${x1} ${y1}`);
+  }
+
+  function playRescue(dt) {
+    const r = rescue, p = plan;
+    r.t += dt;
+    const t = r.t;
+    if (t < 3.7) {
+      length = p.stuck;
+      r.stuck = t < 1.5;
+      car.classList.toggle('zapadla', r.stuck);
+      car.classList.add('ceka');
+      if (t > 1.1) {
+        // zelená couvá k zapadlému autu
+        helper.classList.add('jede');
+        onSpur(p.arrive, 1 - ease(Math.min(1, (t - 1.1) / 1.9)));
+      }
+      if (t > 3) drawRope((t - 3) / .7, 12 * (1 - (t - 3) / .7));
+    } else if (t < 6) {
+      const k = ease((t - 3.7) / 2.3), moved = p.pull * k, h = pointAt(p.stuck + p.gap + moved);
+      length = p.stuck + moved;
+      r.stuck = k < .3;
+      car.classList.toggle('zapadla', r.stuck);
+      placeHelper(h.x, h.y, h.a);
+      drawRope(1, 0);
+    } else {
+      if (!r.free) {
+        r.free = true;
+        hold = p.stuck + p.pull;
+        length = hold;
+        car.classList.remove('zapadla', 'ceka');
+        rope().setAttribute('d', '');
+      }
+      const k = Math.min(1, (t - 6) / 1.8);
+      onSpur(p.leave, k * k);
+      if (k === 1) endRescue();
+    }
+  }
+
   function frame(now) {
     const dt = Math.min(.05, Math.max(0, now - before) / 1000);
     before = now;
-    const goal = target(), gap = goal - length;
-    if (Math.abs(gap) < .5) { length = goal; running = false; } else { length += gap * (1 - Math.exp(-dt * 7)); }
+    let goal = target();
+    // kdo odscrolluje pryč, na vyproštění nečeká
+    if (rescue && Math.abs(goalY - plan.y) > innerHeight * .75) endRescue();
+    if (rescue) playRescue(dt);
+    if (!rescue || rescue.free) {
+      // po vytažení auto necouvá zpátky do louže, dokud návštěvník nescrolluje nad ni
+      if (hold && goal < hold && goal > plan.stuck - 60 * scale) goal = hold; else hold = 0;
+      // před odjezdem z tábořiště nebo z cíle se nejdřív složí stany
+      if (parked && Math.abs(goal - length) > 3) {
+        folding += dt;
+        if (folding > .4) { parked = false; folding = 0; }
+      }
+      const gap = goal - length, was = length;
+      if (parked && folding) running = true;
+      else if (Math.abs(gap) < 1.5) length = goal; else length += gap * (1 - Math.exp(-dt * 7));
+      if (plan && !rescue) {
+        if (length < plan.stuck - 150 * scale) armed = true;
+        if (armed && was < plan.stuck && length >= plan.stuck && goalY - plan.y < innerHeight * .5) {
+          armed = false;
+          length = plan.stuck;
+          rescue = { t: 0, stuck: true };
+        }
+      }
+      if (length === goal && (length > total - 4 || (camp && Math.abs(length - camp.l) < 3))) { parked = true; folding = 0; }
+      running = !!rescue || length !== goal;
+    }
     draw();
     if (running) requestAnimationFrame(frame);
   }
