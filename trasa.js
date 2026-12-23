@@ -55,7 +55,7 @@
           <rect y="17" width="29" height="39" rx="2" fill="#f4e8c4"/><path d="M0 56L14.5 43L29 56Z" fill="#d8c48f"/><path d="M8 56L14.5 47L21 56Z" fill="#4a4a3c"/>
           <path d="M0 18H29" stroke="#8d7950" stroke-width="2.5"/></g></g>`).join('')}
       <g class="rodina" fill="#e9bd96">
-        <g class="dvere" stroke="#d6c08d" stroke-width="3" stroke-linecap="round"><path d="M17-21L9-35M17 21L9 35M-48-17L-60-23"/></g>
+        <g class="dvere" stroke="#d6c08d" stroke-width="3" stroke-linecap="round"><path d="M17-21L9-35M17 21L9 35M-10-21L-18-35M-10 21L-18 35"/></g>
         <g class="david"><g class="postava">
           <ellipse cx="3" cy="6" rx="11" ry="7" fill="#0003"/><ellipse cy="4" rx="9.5" ry="6.5" fill="#6b7048"/>
           <path d="M-8 4L-12 9" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="-12" cy="9" r="2"/>
@@ -73,6 +73,16 @@
           <path d="M-8 4L-12 9" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="-12" cy="9" r="2"/>
           <g class="mava"><path d="M8 3L14-7" stroke="#e9bd96" stroke-width="3.4" stroke-linecap="round"/><circle cx="14.5" cy="-8.5" r="2.8"/></g>
           <g fill="#9a6a3c"><circle cx="-8.5" cy="-4" r="3.6"/><circle cx="8.5" cy="-4" r="3.6"/><circle cy="-3" r="7.8"/></g><circle cy="-2" r="7"/><path d="M-7-2.500Q-6-9.5 0-9.500T7-2.500Q0-7-7-2.500Z" fill="#9a6a3c"/><g fill="#2b2320"><circle cx="-2.4" cy="-2.5" r=".95"/><circle cx="2.4" cy="-2.5" r=".95"/></g><path d="M-2.6 .6Q0 3.4 2.6 .6" fill="#fff" stroke="#8a3b2b" stroke-width=".7"/>
+        </g></g>
+        <g class="pes"><g class="telo">
+          <ellipse cx="4" cy="1" rx="10" ry="13" fill="#0003"/>
+          <g class="ocas"><path d="M0-11Q1-18 0-24" fill="none" stroke="#7c868d" stroke-width="2.6" stroke-linecap="round"/></g>
+          <g fill="#7c868d"><ellipse cx="-6.5" cy="-7" rx="3" ry="4.5"/><ellipse cx="6.5" cy="-7" rx="3" ry="4.5"/><ellipse cx="-7" cy="6" rx="2.8" ry="4.5"/><ellipse cx="7" cy="6" rx="2.8" ry="4.5"/></g>
+          <path d="M0-13C6-13 7-9 6-4C6 0 9 1 8 5Q5 10 0 10T-8 5C-9 1-6 0-6-4C-7-9-6-13 0-13Z" fill="#98a2a9"/><path d="M-1.500-11Q-3-3-1.500 3" fill="none" stroke="#bcc5ca" stroke-width="2" stroke-linecap="round"/>
+          <path d="M-6 3L-10 1.500L-8.500 7ZM6 3L10 1.500L8.500 7Z" fill="#6c757c"/>
+          <path d="M-7.500 6Q-7 1 0 1T7.500 6Q7.500 11 4.500 12.500Q3.500 16 0 16T-4.500 12.500Q-7.500 11-7.500 6Z" fill="#a4aeb4"/>
+          <path d="M-1.300 2H1.300L2 9.500Q4 11 3.600 13Q2.500 15.600 0 15.600T-3.600 13Q-4 11-2 9.500Z" fill="#eef1f2"/>
+          <path d="M-1.700 14.500H1.700V17.500Q0 19.500-1.700 17.500Z" fill="#e2707c"/><ellipse cy="11.800" rx="2" ry="1.400" fill="#2b2f33"/><g fill="#22262a"><circle cx="-3.800" cy="7.200" r="1.100"/><circle cx="3.800" cy="7.200" r="1.100"/></g>
         </g></g>
       </g>
       <rect class="klik" x="-54" y="-28" width="108" height="56" fill="none"/>
@@ -103,7 +113,7 @@
   const shadow = layer.querySelector('.stin');
   const wheels = layer.querySelectorAll('.kolo');
   const crew = Object.fromEntries(['servis', 'syk', 'hever', 'stare', 'nove', 'ridic', 'nohy', 'ruce', 'prave', 'rezerva'].map(n => [n, car.querySelector(`.${n}`)]));
-  const family = ['david', 'jenka', 'dcera'].map(n => car.querySelector(`.${n}`));
+  const family = ['david', 'jenka', 'dcera', 'pes'].map(n => car.querySelector(`.${n}`));
   const familyBox = car.querySelector('.rodina');
   const helper = layer.querySelector('.zelena');
 
@@ -656,15 +666,17 @@
     if (t > 9.3) endPit();
   }
 
-  // ---------- klik na auto: David, Jenka a dcera vylezou a zamávají ----------
+  // ---------- klik na auto: David, Jenka, dcera a pes vylezou a zamávají ----------
   let wave = null;
   function poseFamily(t) {
     // každý vyleze ze svých dveří, chvíli mává a zase nastoupí; postavy stojí vždy vzhůru k návštěvníkovi
     const big = scale < .6 ? 1.6 : scale < 1 ? 1.25 : 1, far = big > 1 ? 1.12 : 1, camping = layer.classList.contains('v-cili');
     const places = [
-      { from: [8, -20], to: [8, -46 * far], size: 1 },
-      camping ? { from: [40, 8], to: [72 * far, 20], size: .95 } : { from: [8, 20], to: [8, 46 * far], size: .95 },
-      { from: [-46, 0], to: [-74 * far, 0], size: .74 },
+      { from: [8, -20], to: [big > 1 ? 20 : 12, -46 * far], size: 1 },
+      camping ? { from: [40, 8], to: [72 * far, 20], size: .95 } : { from: [8, 20], to: [big > 1 ? 20 : 12, 46 * far], size: .95 },
+      // dcera sedí za spolujezdcem; když jsou stany rozložené, vyběhne zpod nich dozadu
+      camping ? { from: [-48, 28], to: [-70 * far, 30], size: .74 } : { from: [-18, 20], to: [big > 1 ? -34 : -24, 43 * far], size: .74 },
+      { from: [-18, -20], to: [big > 1 ? -34 : -26, -45 * far], size: .85 },
     ];
     const angle = pose.a * 180 / Math.PI;
     // kdo by na mobilu stál za okrajem stránky, postaví se před auto
@@ -676,6 +688,9 @@
       const side = Math.sign(p.to[1]);
       if (outside(p.to)) p.to = [[72 * far, side * 20], [78 * far, 0], [78 * far, -side * 20]].find(to => !outside(to)) || [78 * far, 0];
     });
+    places.slice(2).forEach(p => {
+      if (outside(p.to)) p.to = [[-72 * far, Math.sign(p.to[1]) * 16], [-74 * far, 0]].find(to => !outside(to)) || [-74 * far, 0];
+    });
     familyBox.style.visibility = 'visible';
     car.querySelector('.dvere').style.visibility = camping ? 'hidden' : 'inherit';
     family.forEach((el, i) => {
@@ -683,7 +698,11 @@
       const hop = Math.abs(Math.sin(k * Math.PI)) * 3 + (k === 1 ? Math.abs(Math.sin(t * 5 + i)) * 1.5 : 0);
       el.setAttribute('transform', `translate(${from[0] + (to[0] - from[0]) * e} ${from[1] + (to[1] - from[1]) * e}) rotate(${-angle}) translate(0 ${-hop}) scale(${size * big * (.3 + .7 * e)})`);
       el.style.opacity = Math.min(1, k * 4);
-      el.querySelector('.mava').setAttribute('transform', `rotate(${Math.sin(t * 11 + i * 1.3) * 24 - 4} 8 3)`);
+      if (i === 3) {
+        // pes vrtí ocasem i celým zadkem
+        el.querySelector('.ocas').setAttribute('transform', `rotate(${Math.sin(t * 21) * 38} 0 -11)`);
+        el.querySelector('.telo').setAttribute('transform', `rotate(${Math.sin(t * 21) * 4} 0 8)`);
+      } else el.querySelector('.mava').setAttribute('transform', `rotate(${Math.sin(t * 11 + i * 1.3) * 24 - 4} 8 3)`);
     });
   }
   function endWave() {
