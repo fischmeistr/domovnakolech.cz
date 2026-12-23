@@ -156,7 +156,7 @@
       for (let k = 0; k <= n; k++) {
         const y = from + (to - from) * k / n;
         const edge = k === 0 || k === n;
-        const dir = (k % 2 ? 1 : -1) * (z.land === 'brod' ? -1 : 1);
+        const dir = (k % 2 ? 1 : -1) * (z.land === 'brod' && !small ? -1 : 1);
         const x = c + (edge ? 0 : dir * amp);
         points.push([x, y]);
         if (!edge && (!small || (z.land === 'brod' && k === 1))) slots.push({ z, k, n, y, x: c - dir * (region / 2 - 40), dir });
@@ -186,6 +186,7 @@
       const list = scenery[z.land];
       if (z.land === 'tabor' && !i) clearing += `<path d="M${x - 62} ${y - 6}Q${x - 58} ${y - 62} ${x + 8} ${y - 58}L${x + dir * 130} ${y - 66}V${y + 66}L${x + 4} ${y + 60}Q${x - 60} ${y + 56} ${x - 62} ${y - 6}Z" fill="#3f2d1a"/>`;
       let name = list[i % list.length];
+      if (z.land === 'brod' && i === 1 && region < 330) return; // tady parkuje zelená
       if (['jezero', 'ohen', 'dilna'].includes(name) && i > 2) name = list[0];
       if (name === 'jezero') {
         const left = z.side === 'vlevo' && !small, q = small ? .6 : 1;
@@ -193,7 +194,12 @@
         const lake = g => `M${edge} ${y - (78 + g) * q}C${edge + s * w * .5} ${y - (92 + g) * q} ${edge + s * (w * .8 + g * q)} ${y - 60 * q} ${edge + s * (w * .84 + g * q)} ${y - 8 * q}S${edge + s * w * .62} ${y + (84 + g) * q} ${edge} ${y + (70 + g) * q}Z`;
         ground += `<path d="${lake(9)}" fill="#c4ae7c"/><path d="${lake(0)}" fill="#5f9fb0"/><path d="${lake(-14)}" fill="#478a9f"/>`;
         z.water = [y - 74 * q, y + 66 * q];
-        ford = { y, edge, s };
+        // místo mimo trasu, odkud zelená vytahuje; v úzkém pruhu se drží u okraje stránky
+        const c = centre(z.side);
+        ford = {
+          y, edge, s,
+          spot: small ? { x: width - 3 * scale / .44, y: y + 130 * scale / .44, a: -1.6 } : region < 200 ? { x: 30, y: y + 198, a: -1.5 } : { x: Math.max(50, c - 117), y: y + 198, a: -1.31 },
+        };
       } else {
         const size = [1, .82, 1.1][(i + k) % 3] * (name === 'duna' ? 1.2 : 1);
         const mate = mates[name];
@@ -375,16 +381,17 @@
   }
 
   // ---------- zapadnutí v louži a vyproštění zeleným Land Cruiserem ----------
+  let helperParked = false;
   let rescue = null, armed = true, plan = null, hold = 0;
   const rope = () => svg.querySelector('.lano');
   const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
   const pointAt = l => table[Math.max(0, Math.min(table.length - 1, Math.round(l / total * (table.length - 1))))];
 
-  function spur(l, side, drop) {
-    // odbočka mezi trasou a okrajem stránky
-    const p = pointAt(l), reach = 120 * scale, path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    const outX = ford.edge - ford.s * 90 * scale, outY = p.y + drop * scale;
-    path.setAttribute('d', `M${p.x} ${p.y}C${p.x + Math.cos(p.a) * reach} ${p.y + Math.sin(p.a) * reach} ${ford.edge + ford.s * 40 * scale} ${outY} ${outX} ${outY}`);
+  function arrival({ x, y, a }) {
+    // příjezd od okraje stránky na místo vedle trasy
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'), reach = 120 * scale;
+    const outX = ford.edge - ford.s * 90 * scale, outY = y + 130 * scale;
+    path.setAttribute('d', `M${outX} ${outY}C${outX + ford.s * reach} ${outY} ${x - Math.cos(a) * reach} ${y - Math.sin(a) * reach} ${x} ${y}`);
     return { path, l: path.getTotalLength() };
   }
 
@@ -393,66 +400,75 @@
     plan = null;
     if (!ford) return;
     const stuck = table.findIndex(p => p.y >= ford.y + 4) / (table.length - 1) * total;
-    const gap = 150 * scale, pull = 175 * scale;
-    plan = { stuck, gap, pull, y: ford.y, arrive: spur(stuck + gap, 1, 210), leave: spur(stuck + gap + pull, 1, 190) };
+    plan = { stuck, pull: 175 * scale, y: ford.y, spot: ford.spot, arrive: arrival(ford.spot) };
+    if (helperParked) park();
+  }
+
+  function park() {
+    // zelená už zůstane stát vedle trasy
+    const { x, y, a } = plan.spot;
+    helperParked = true;
+    helper.classList.add('jede');
+    placeHelper(x, y, a);
   }
 
   function endRescue() {
+    if (rescue && plan) park();
     rescue = null;
-    helper.classList.remove('jede');
     car.classList.remove('zapadla', 'ceka');
     if (rope()) rope().setAttribute('d', '');
   }
 
   function placeHelper(x, y, a) {
     helper.style.transform = `translate(${x}px,${y}px) rotate(${a}rad) scale(${scale})`;
-    rescue.at = { x, y, a };
   }
   function onSpur({ path, l }, t) {
     const d = l * t, p = path.getPointAtLength(d), a = path.getPointAtLength(Math.max(0, d - 2)), b = path.getPointAtLength(Math.min(l, d + 2));
     placeHelper(p.x, p.y, Math.atan2(b.y - a.y, b.x - a.x));
   }
+  function winch() {
+    // konce lana: naviják vpředu na zelené a přední nárazník béžové
+    const c = pointAt(length), h = plan.spot, n = 53 * scale;
+    return [h.x + Math.cos(h.a) * n, h.y + Math.sin(h.a) * n, c.x + Math.cos(c.a) * n, c.y + Math.sin(c.a) * n];
+  }
   function drawRope(t, slack) {
-    const c = pointAt(length), h = rescue.at, n = 53 * scale;
-    const x0 = h.x - Math.cos(h.a) * n, y0 = h.y - Math.sin(h.a) * n;
-    const x1 = x0 + (c.x + Math.cos(c.a) * n - x0) * t, y1 = y0 + (c.y + Math.sin(c.a) * n - y0) * t;
-    rope().setAttribute('d', `M${x0} ${y0}Q${(x0 + x1) / 2 + slack * scale} ${(y0 + y1) / 2} ${x1} ${y1}`);
+    const [x0, y0, x2, y2] = winch(), x1 = x0 + (x2 - x0) * t, y1 = y0 + (y2 - y0) * t;
+    rope().setAttribute('d', t > 0 ? `M${x0} ${y0}Q${(x0 + x1) / 2 + slack * scale} ${(y0 + y1) / 2} ${x1} ${y1}` : '');
   }
 
   function playRescue(dt) {
     const r = rescue, p = plan;
     r.t += dt;
-    const t = r.t;
-    if (t < 3.7) {
+    // podruhé už zelená stojí na místě, takže se nečeká na její příjezd
+    const t = r.t, ready = r.again ? 1.3 : 3, hooked = ready + .7;
+    if (t < hooked) {
       length = p.stuck;
-      r.stuck = t < 1.5;
-      car.classList.toggle('zapadla', r.stuck);
+      r.stuck = t < (r.again ? 1.1 : 1.5);
       car.classList.add('ceka');
-      if (t > 1.1) {
-        // zelená couvá k zapadlému autu
+      if (!r.again && t > 1.1) {
         helper.classList.add('jede');
-        onSpur(p.arrive, 1 - ease(Math.min(1, (t - 1.1) / 1.9)));
+        onSpur(p.arrive, ease(Math.min(1, (t - 1.1) / 1.9)));
       }
-      if (t > 3) drawRope((t - 3) / .7, 12 * (1 - (t - 3) / .7));
-    } else if (t < 6) {
-      const k = ease((t - 3.7) / 2.3), moved = p.pull * k, h = pointAt(p.stuck + p.gap + moved);
-      length = p.stuck + moved;
-      r.stuck = k < .3;
-      car.classList.toggle('zapadla', r.stuck);
-      placeHelper(h.x, h.y, h.a);
-      drawRope(1, 0);
+      if (t > ready) drawRope((t - ready) / .7, 14 * (1 - (t - ready) / .7));
     } else {
-      if (!r.free) {
-        r.free = true;
-        hold = p.stuck + p.pull;
-        length = hold;
-        car.classList.remove('zapadla', 'ceka');
-        rope().setAttribute('d', '');
+      const k = ease(Math.min(1, (t - hooked) / 2.3));
+      length = p.stuck + p.pull * k;
+      r.stuck = k < .3;
+      // jakmile by se lano začalo zase odvíjet, je auto venku a dál jede samo
+      const [x0, y0, x1, y1] = winch(), far = Math.hypot(x1 - x0, y1 - y0);
+      if (!r.loose && k > .25 && far > r.far) {
+        r.loose = t;
+        car.classList.remove('ceka');
       }
-      const k = Math.min(1, (t - 6) / 1.8);
-      onSpur(p.leave, k * k);
-      if (k === 1) endRescue();
+      r.far = far;
+      drawRope(r.loose ? Math.max(0, 1 - (t - r.loose) / .4) : 1, r.loose ? 12 : 0);
+      if (k === 1) {
+        hold = length;
+        endRescue();
+        return;
+      }
     }
+    car.classList.toggle('zapadla', r.stuck);
   }
 
   function frame(now) {
@@ -462,7 +478,7 @@
     // kdo odscrolluje pryč, na vyproštění nečeká
     if (rescue && Math.abs(goalY - plan.y) > innerHeight * .75) endRescue();
     if (rescue) playRescue(dt);
-    if (!rescue || rescue.free) {
+    if (!rescue) {
       // po vytažení auto necouvá zpátky do louže, dokud návštěvník nescrolluje nad ni
       if (hold && goal < hold && goal > plan.stuck - 60 * scale) goal = hold; else hold = 0;
       // před odjezdem z tábořiště nebo z cíle se nejdřív složí stany
@@ -478,7 +494,7 @@
         if (armed && was < plan.stuck && length >= plan.stuck && goalY - plan.y < innerHeight * .5) {
           armed = false;
           length = plan.stuck;
-          rescue = { t: 0, stuck: true };
+          rescue = { t: 0, stuck: true, again: helperParked };
         }
       }
       if (length === goal && (length > total - 4 || (camp && Math.abs(length - camp.l) < 3))) { parked = true; folding = 0; }
