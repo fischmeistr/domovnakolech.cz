@@ -219,7 +219,7 @@
 
     // rozmístění krajiny; jezero leží přes cestu a auto jím projede
     const count = new Map();
-    let ground = '', objects = '', clearing = '';
+    let ground = '', objects = '', clearing = '', clearWater = '';
     ford = null;
     slots.forEach(({ z, x, y, k, dir }) => {
       const i = count.get(z) || 0;
@@ -234,6 +234,7 @@
         const edge = left ? 0 : width, s = left ? 1 : -1, w = region + 4;
         const lake = g => `M${edge} ${y - (78 + g) * q}C${edge + s * w * .5} ${y - (92 + g) * q} ${edge + s * (w * .8 + g * q)} ${y - 60 * q} ${edge + s * (w * .84 + g * q)} ${y - 8 * q}S${edge + s * w * .62} ${y + (84 + g) * q} ${edge} ${y + (70 + g) * q}Z`;
         ground += `<path d="${lake(9)}" fill="#c4ae7c"/><path d="${lake(0)}" fill="#5f9fb0"/><path d="${lake(-14)}" fill="#478a9f"/>`;
+        clearWater = lake(0);
         z.water = [y - 74 * q, y + 66 * q];
         // místo mimo trasu, odkud zelená vytahuje; v úzkém pruhu se drží u okraje stránky
         const c = centre(z.side);
@@ -348,8 +349,13 @@
       roads += `<g clip-path="url(#usek${zone})"><path d="${ribbon(a, b, road / 2 + 6 * k, s.rough * k)}" fill="${s.edge}"/><path d="${ribbon(a, b, road / 2, s.rough * k)}" fill="${s.road}"/>${details.join('')}</g>`;
     });
 
-    svg.innerHTML = `<defs>${clips}</defs>${clearing}${roads}${asphalt}${dirt}<g class="koleje" fill="none" stroke-width="${7 * scale}"></g>
-      <g class="voda">${ground}</g>${objects}<path class="lano" fill="none" stroke="#f47b20" stroke-width="${4 * scale}" stroke-linecap="round"/>`;
+    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}${roads}${asphalt}${dirt}<g class="koleje" fill="none" stroke-width="${7 * scale}"></g>
+      <g class="voda">${ground}</g>
+      <g clip-path="url(#rybnik)"><g class="brazda" fill="none" stroke="#e4f4f6" stroke-linecap="round" visibility="hidden">
+        <rect class="pena" x="-51" y="-27" width="102" height="54" rx="13" fill="#e4f4f6" fill-opacity=".25" stroke-width="2.5" stroke-opacity=".6"/>
+        <g class="stopa"><path d="M50-8Q36-30 0-36T-120-77Q-58-42 0-27ZM50 8Q36 30 0 36T-120 77Q-58 42 0 27Z" fill="#e4f4f6" fill-opacity=".38" stroke="none"/>
+          <path d="M51-8Q36-31 0-37T-120-77M51 8Q36 31 0 37T-120 77" stroke-width="3"/>${'<path class="vlnka" stroke-width="2.5"/>'.repeat(4)}</g>
+      </g></g>${objects}<path class="lano" fill="none" stroke="#f47b20" stroke-width="${4 * scale}" stroke-linecap="round"/>`;
 
     // Vyjeté koleje jsou z krátkých dílků a vykreslí se jen ty, které už auto projelo.
     // (Odkrývání přes stroke-dashoffset kreslilo v Safari koleje i před autem.)
@@ -366,6 +372,7 @@
     parked = calm;
     folding = 0;
     length = calm ? total : target();
+    foam.last = length;
     if (length > total - 4 || (camp && Math.abs(length - camp.l) < 3)) parked = true;
     draw();
   }
@@ -397,6 +404,33 @@
     return lo / (table.length - 1) * total;
   }
 
+  // Brázda za autem v rybníčku. Leží pod autem, ořezává ji břeh a sílí s rychlostí.
+  const foam = { k: 0, phase: 0, dir: 1, last: 0, wet: false, ashore: false };
+  function drawWake(x, y, angle, water) {
+    const el = svg.querySelector('.brazda');
+    foam.wet = !!water && y > water[0] - 60 * scale && y < water[1] + 130 * scale;
+    foam.ashore = !!water && (y > water[1] + 20 * scale || y < water[0] - 20 * scale);
+    el.setAttribute('visibility', foam.wet ? 'visible' : 'hidden');
+    if (!foam.wet) return;
+    el.setAttribute('transform', `translate(${x} ${y}) rotate(${angle * 180 / Math.PI}) scale(${scale})`);
+    const trail = el.querySelector('.stopa');
+    trail.setAttribute('opacity', foam.k.toFixed(3));
+    trail.setAttribute('transform', `scale(${foam.dir * (.45 + .55 * foam.k)} ${.8 + .2 * foam.k})`);
+    [...el.querySelectorAll('.vlnka')].forEach((p, i) => {
+      const d = (i * 20 + foam.phase) % 80, h = 16 + d * .42;
+      p.setAttribute('d', `M${-56 - d} ${-h}Q${-68 - d} 0 ${-56 - d} ${h}`);
+      p.setAttribute('opacity', ((1 - d / 80) * .8).toFixed(2));
+    });
+  }
+  function flow(dt) {
+    const step = length - foam.last, speed = dt ? Math.abs(step) / dt / scale : 0;
+    foam.last = length;
+    if (Math.abs(step) > .2) foam.dir = Math.sign(step);
+    const aim = foam.ashore ? 0 : Math.min(1, speed / 90);
+    foam.k += (aim - foam.k) * (1 - Math.exp(-dt * (aim > .1 || foam.ashore ? 6 : 1.8)));
+    foam.phase += (speed * .5 + 12) * dt;
+  }
+
   let pose = { x: 0, a: 0 };
   let parked = calm, folding = 0, running = false, before = 0;
   function draw() {
@@ -418,7 +452,7 @@
     });
     const zone = zones.find(z => y < z.bottom) || zones.at(-1);
     car.classList.toggle('noc', zone.el.classList.contains('dark'));
-    car.classList.toggle('brodi', !!zone.water && y > zone.water[0] && y < zone.water[1]);
+    drawWake(x, y, angle, zone.water);
     const tent = parked && !folding;
     layer.classList.toggle('v-cili', tent);
     car.classList.toggle('kempuje', tent && !!camp && Math.abs(length - camp.l) < 3);
@@ -672,6 +706,9 @@
       if (length === goal && (length > total - 4 || (camp && Math.abs(length - camp.l) < 3))) { parked = true; folding = 0; }
       running = !!rescue || !!pit || !!wave || length !== goal;
     }
+    flow(dt);
+    // po zastavení se nechá hladina uklidnit
+    if (foam.wet && foam.k > .02) running = true;
     draw();
     if (running) requestAnimationFrame(frame);
   }
