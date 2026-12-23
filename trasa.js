@@ -199,6 +199,11 @@
     const p = table[a], q = table[Math.min(table.length - 1, a + 1)];
     return { x: p.x + (q.x - p.x) * t + Math.cos(p.a) * past, y: p.y + (q.y - p.y) * t + Math.sin(p.a) * past, a: p.a + (q.a - p.a) * t };
   }
+  // plynulá křivka mezi zadanými body [čas, hodnota]
+  function curve(keys, t) {
+    const i = Math.max(1, keys.findIndex(k => k[0] >= t)), [t0, v0] = keys[i - 1], [t1, v1] = keys[i], k = (t - t0) / (t1 - t0);
+    return v0 + (v1 - v0) * k * k * (3 - 2 * k);
+  }
   // stopa kola protažená z jednoho povrchu do druhého: na hranici je široká a plynule se zužuje do špičky
   function smear(end, reach, side, half, start) {
     const left = [], right = [], n = 22;
@@ -237,7 +242,7 @@
     zones.forEach((z, i) => {
       const c = centre(z.side), last = i === zones.length - 1;
       const cross = n => n && n.side !== z.side;
-      const from = cross(zones[i - 1]) ? z.top + turn : z.top + (i ? 70 : 24);
+      const from = cross(zones[i - 1]) ? z.top + turn : z.top + (i ? 70 : -4); // první cesta začíná hned pod fotkou
       const to = last ? z.bottom - (small ? 60 : 130) : cross(zones[i + 1]) ? z.bottom - turn : z.bottom - 70;
       if (cross(zones[i - 1])) crossings.push({ y0: points.at(-1)[1], y1: from, line: z.top, at: points.length });
       const n = Math.max(z.land === 'brod' ? 3 : 2, Math.round((to - from) / (small ? 170 : 210)));
@@ -335,19 +340,21 @@
       for (let i = from; i <= to; i++) table[i].v = y0 + (y1 - y0) * (i - from) / (to - from);
     });
 
-    // smyk na sněhu: auto i koleje se vlní kolem osy cesty
+    // smyk na sněhu: jednou se utrhne zadek, řidič to přetočí na druhou stranu a srovná
     ride = table;
     slide = null;
     const snow = zones.find(z => z.land === 'snih');
     if (snow) {
-      const from = table.findIndex(p => p.y >= snow.top + (small ? 60 : 130)), to = table.findIndex(p => p.y >= snow.bottom - 40);
-      const waves = Math.max(2, Math.round((to - from) * 6 / (small ? 130 : 220)));
+      const first = table.findIndex(p => p.y >= snow.top + (small ? 90 : 170)), end = table.findIndex(p => p.y >= snow.bottom - 60);
+      const long = Math.min(end - first, Math.round((small ? 330 * Math.max(.6, scale) : 330) / 6)), from = first + Math.round((end - first - long) * .4), to = from + long;
       slide = [from, to];
       ride = table.map((p, i) => {
         if (i <= from || i >= to) return p;
-        const t = (i - from) / (to - from), f = Math.min(1, 6 * t, 6 * (1 - t)), w = t * waves * 2 * Math.PI;
-        const o = Math.sin(w) * 21 * f * scale;
-        return { x: p.x - Math.sin(p.a) * o, y: p.y + Math.cos(p.a) * o, a: p.a + Math.cos(w - .5) * .5 * f };
+        const t = (i - from) / long;
+        // v úzkém pruhu se auto natočí míň a drží se dál od textu
+        const o = curve([[0, 0], [.36, small ? 12 : -14], [.68, small ? -3 : 9], [.86, -2], [1, 0]], t) * scale, swing = small ? .82 : 1;
+        // stopy náprav se na začátku plynule rozejdou a na konci zase spojí
+        return { spread: ease(Math.min(1, t / .16, (1 - t) / .16)), x: p.x - Math.sin(p.a) * o, y: p.y + Math.cos(p.a) * o, a: p.a + swing * curve([[0, 0], [.34, 1.02], [.64, -.5], [.84, .14], [1, 0]], t) };
       });
     }
 
@@ -387,7 +394,7 @@
       const s = surfaces[type];
       if (type === 'asfalt') return;
       const z = zones[zone], a = Math.max(0, from - 9), b = Math.min(steps, to + 9);
-      clips += `<clipPath id="usek${zone}"><rect y="${z.top - 1}" width="${width}" height="${z.bottom - z.top + 1}"/></clipPath>`;
+      clips += `<clipPath id="usek${zone}"><rect y="${z.top - (zone ? 1 : 0)}" width="${width}" height="${z.bottom - z.top + 1}"/></clipPath>`;
       const k = scale, details = [];
       for (let i = a + 5; i < b - 3; i += type === 'blato' ? 11 : 7) {
         const p = table[i], o = wobble(i * 3) * road * .42, deg = p.a * 180 / Math.PI;
@@ -415,7 +422,7 @@
       roads += `<g clip-path="url(#usek${zone})"><path d="${ribbon(a, b, road / 2 + 6 * k, s.rough * k)}" fill="${s.edge}"/><path d="${ribbon(a, b, road / 2, s.rough * k)}" fill="${s.road}"/>${details.join('')}</g>`;
     });
 
-    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}${roads}${asphalt}${spill}<g class="koleje" fill="none" stroke-width="${7 * scale}"></g>${dirt}<g class="rezy" fill="none" stroke-width="${7 * scale}">${fades.map(f => `<g clip-path="url(#za${f.zone})"><path stroke="url(#rez${f.zone})"/></g>`).join('')}</g>
+    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}${roads}${asphalt}${spill}<g class="koleje" fill="none" stroke-linejoin="round" stroke-width="${7 * scale}"></g>${dirt}<g class="rezy" fill="none" stroke-width="${7 * scale}">${fades.map(f => `<g clip-path="url(#za${f.zone})"><path stroke="url(#rez${f.zone})"/></g>`).join('')}</g>
       <g class="voda">${ground}</g>
       <g clip-path="url(#rybnik)"><g class="brazda" fill="none" stroke="#e4f4f6" stroke-linecap="round" visibility="hidden">
         <rect class="pena" x="-51" y="-27" width="102" height="54" rx="13" fill="#e4f4f6" fill-opacity=".25" stroke-width="2.5" stroke-opacity=".6"/>
@@ -433,10 +440,14 @@
       const [top, bottom] = type === 'asfalt' ? [line - verge, line + verge]
         : [z.top + (highways.includes(z.top) ? verge : 0), zone === zones.length - 1 ? height : z.bottom - (highways.includes(z.bottom) ? verge : 0)];
       const a = Math.max(0, from - 9), b = Math.min(steps, to + 9);
-      for (let i = a; i < b; i += 40) {
-        tracks.push({ from: i, to: Math.min(b, i + 40), type, shown: -1 });
-        pieces.push(`<path stroke="${surfaces[type].track}"/>`);
-      }
+      // ve smyku jede každé kolo jinudy, takže tam zůstávají čtyři stopy
+      const skid = slide && type !== 'asfalt' && z.land === 'snih';
+      (skid ? [[a, slide[0]], [...slide, true], [slide[1], b]] : [[a, b]]).forEach(([start, stop, four]) => {
+        for (let i = start; i < stop; i += 40) {
+          tracks.push({ from: i, to: Math.min(stop, i + 40), four, shown: -1 });
+          pieces.push(`<path stroke="${surfaces[type].track}"/>`);
+        }
+      });
       return `<clipPath id="kolej${n}"><rect y="${top}" width="${width}" height="${bottom - top}"/></clipPath><g clip-path="url(#kolej${n})" opacity="${type === 'asfalt' ? .45 : .85}">${pieces.join('')}</g>`;
     }).join('');
     ruts.querySelectorAll('g > path').forEach((el, i) => { tracks[i].el = el; });
@@ -448,7 +459,7 @@
     parked = calm;
     folding = 0;
     layer.classList.remove('dohorelo');
-    length = calm ? total : target();
+    length = calm ? total : finishSkid(target());
     foam.last = length;
     if (length > total - 4 || (camp && Math.abs(length - camp.l) < 3)) parked = true;
     draw();
@@ -472,13 +483,20 @@
     const end = (endY + top - max) / innerHeight;
     const y = scrollY + innerHeight * (.5 + (end - .5) * part ** 3) - top;
     goalY = y;
-    const want = pause(y);
+    const want = Math.max(zones[0].top + 24, pause(y)); // na začátku stojí auto celé na cestě, ne na fotce
     let lo = 0, hi = table.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
       if (table[mid].v < want) lo = mid + 1; else hi = mid;
     }
     return lo / (table.length - 1) * total;
+  }
+
+  // v půlce smyku auto nezůstane stát, vždycky ho dojede
+  function finishSkid(goal) {
+    if (!slide) return goal;
+    const [from, to] = slide.map(i => i / (table.length - 1) * total);
+    return goal > from && goal < to ? to : goal;
   }
 
   // Brázda za autem v rybníčku. Leží pod autem, ořezává ji břeh a sílí s rychlostí.
@@ -525,7 +543,11 @@
       const end = Math.min(t.to, i);
       if (t.shown === (end > t.from ? end : -1)) return;
       t.shown = end > t.from ? end : -1;
-      t.el.setAttribute('d', t.shown < 0 ? '' : [-17, 17].map(o => `M${ride.slice(Math.max(0, t.from - 1), end + 1).map(p => at(p, o * scale)).join('L')}`).join(''));
+      const part = ride.slice(Math.max(0, t.from - 1), end + 1);
+      // u smyku zvlášť přední a zadní kola, jinak jedou ve stejné stopě
+      const axles = t.four ? [28, -29] : [0];
+      t.el.setAttribute('d', t.shown < 0 ? '' : axles.flatMap(ahead => [-17, 17].map(o => `M${part.map(p =>
+        at({ x: p.x + Math.cos(p.a) * ahead * scale * (p.spread || 0), y: p.y + Math.sin(p.a) * ahead * scale * (p.spread || 0), a: p.a }, o * scale)).join('L')}`)).join(''));
     });
     const zone = zones.find(z => y < z.bottom) || zones.at(-1);
     car.classList.toggle('noc', zone.el.classList.contains('dark'));
@@ -538,7 +560,7 @@
       layer.classList.toggle('hori', camping);
       layer.classList.toggle('dohorelo', !camping);
     }
-    car.classList.toggle('klouze', running && !!slide && i > slide[0] + 6 && i < slide[1] - 6);
+    car.classList.toggle('klouze', running && !!slide && i > slide[0] + 3 && i < slide[1] - 8);
   }
 
   // ---------- zapadnutí v louži a vyproštění zeleným Land Cruiserem ----------
@@ -755,7 +777,7 @@
   function frame(now) {
     const dt = Math.min(.05, Math.max(0, now - before) / 1000);
     before = now;
-    let goal = target();
+    let goal = finishSkid(target());
     // kdo odscrolluje pryč, na vyproštění nečeká
     if (rescue && Math.abs(goalY - plan.y) > innerHeight * .75) endRescue();
     if (rescue) playRescue(dt);
@@ -776,7 +798,16 @@
       }
       const gap = goal - length, was = length;
       if (parked && folding) running = true;
-      else if (Math.abs(gap) < 1.5) length = goal; else length += gap * (1 - Math.exp(-dt * 7));
+      else if (Math.abs(gap) < 1.5) length = goal; else {
+        let step = gap * (1 - Math.exp(-dt * 7));
+        // smyk má svoje tempo, aby byl vidět, i když návštěvník scrolluje rychle
+        const at = length / total * (table.length - 1);
+        if (slide && at > slide[0] - 4 && at < slide[1] && Math.abs(gap) < innerHeight * 1.3) {
+          const most = (slide[1] - slide[0]) * 6 / 1.5 * dt;
+          step = Math.sign(step) * Math.min(Math.max(Math.abs(step), Math.min(most * .5, Math.abs(gap))), most);
+        }
+        length += step;
+      }
       if (plan && !rescue) {
         if (length < plan.stuck - 150 * scale) armed = true;
         if (armed && was < plan.stuck && length >= plan.stuck && goalY - plan.y < innerHeight * .5) {
