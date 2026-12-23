@@ -113,6 +113,15 @@
     return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
   }).join(' ');
 
+  // plameny při pohledu shora: jazyky šlehají od středu ven a stáčejí se
+  const blaze = (n, long, base, twist) => {
+    const point = (radius, a) => `${(radius * Math.cos(a)).toFixed(1)} ${(radius * Math.sin(a)).toFixed(1)}`, step = 2 * Math.PI / n;
+    return `M${point(base, 0)}${Array.from({ length: n }, (_, i) => {
+      const a = i * step, tip = long * [1, .8, .93, .74][i % 4], end = a + step * .5 + twist;
+      return `Q${point((base + tip) * .52, a + step * .1 + twist * .3)} ${point(tip, end)}Q${point((base + tip) * .5, a + step * .8 + twist * .5)} ${point(base, a + step)}`;
+    }).join('')}Z`;
+  };
+
   const pine = (dark, mid, light, shade) => `
     <polygon points="${star(9, 31, 22)}" transform="translate(9 10)" fill="${shade}"/>
     <polygon points="${star(9, 31, 22)}" fill="${dark}"/><polygon points="${star(8, 21, 14, .3)}" transform="translate(-2 -2)" fill="${mid}"/>
@@ -130,10 +139,14 @@
     zavej: '<path d="M-44 14Q-26-20 6-18Q36-16 46 12Q22 0 2 2Q-22 4-44 14Z" fill="#eef4f8"/><path d="M-44 14Q-22 4 2 2Q22 0 46 12Q26 8 6 11Q-16 14-44 14Z" fill="#bfd2df"/>',
     les: pine('#33472f', '#456040', '#5d7b52', '#0005'),
     snih: pine('#3f6350', '#7da08d', '#f4f9fa', '#7fa0b84d'),
-    ohen: `<circle class="zar" r="46" fill="#ff9a3c" opacity=".22"/><g transform="translate(-20 -20) rotate(-35)"><rect x="-14" y="-10" width="28" height="20" fill="#e0a63a"/><rect x="-14" y="0" width="28" height="10" fill="#b57f22"/></g>
+    ohen: `<g class="zare"><circle class="zar" r="46" fill="#ff9a3c" opacity=".22"/></g><g transform="translate(-20 -20) rotate(-35)"><rect x="-14" y="-10" width="28" height="20" fill="#e0a63a"/><rect x="-14" y="0" width="28" height="10" fill="#b57f22"/></g>
       <g transform="translate(22 -16) rotate(40)"><rect x="-14" y="-10" width="28" height="20" fill="#8fa3ab"/><rect x="-14" y="0" width="28" height="10" fill="#687b83"/></g>
-      <g fill="#77776c"><circle cx="-9" cy="6" r="4"/><circle cx="9" cy="6" r="4"/><circle cx="0" cy="15" r="4"/><circle cx="-7" cy="13" r="3"/><circle cx="7" cy="13" r="3"/><circle cx="0" cy="-2" r="4"/></g>
-      <polygon class="plamen" points="${star(6, 9, 4)}" transform="translate(0 6)" fill="#ffb02e"/>`,
+      <g transform="translate(0 8) scale(.78)">
+        <circle r="13" fill="#1d1712"/><g fill="#77776c" stroke="#0004">${Array.from({ length: 9 }, (_, i) => `<circle cx="${(13.5 * Math.cos(i * .698)).toFixed(1)}" cy="${(13.5 * Math.sin(i * .698)).toFixed(1)}" r="${3.6 + i % 3 * .5}"/>`).join('')}</g>
+        <path d="M-9-5L9 5M-8 6L8-6M-1-10L1 10" stroke="#4a321f" stroke-width="4" stroke-linecap="round"/><path d="M-9-5L9 5M-8 6L8-6" stroke="#6d4a2c" stroke-width="1.3" stroke-linecap="round"/>
+        <g class="kour" fill="#b9b8ae"><circle r="4"/><circle r="5"/><circle r="4.500"/></g>
+        <g class="plameny"><path class="plamen" d="${blaze(7, 16, 8, .34)}" fill="#f26a1b"/><path class="plamen" d="${blaze(6, 9, 4.5, -.3)}" fill="#ffc83a"/></g>
+      </g>`,
     dilna: `<path d="M-38-34H36V36H-38Z" transform="translate(10 11)" fill="#0002"/><path d="M-38-34H36V1H-38Z" fill="#b5583a"/><path d="M-38 1H36V36H-38Z" fill="#8c3f28"/>
       <path d="M-38-22H36M-38-10H36M-38 13H36M-38 25H36" stroke="#0002" stroke-width="2"/><path d="M-38 1H36" stroke="#d98a6a" stroke-width="3"/><path d="M-38-34H36V-14Q24-8 14-15T-8-12T-26-15T-38-10Z" fill="#f6fafc"/><path d="M-38 36V26Q-24 20-12 27T14 25T36 27V36Z" fill="#dbe7ee"/><rect x="12" y="-24" width="11" height="13" fill="#e9e2d6"/><rect x="15" y="-21" width="5" height="7" fill="#333"/>`,
   };
@@ -206,7 +219,11 @@
         const dir = (k % 2 ? 1 : -1) * (z.land === 'brod' ? -1 : 1);
         const x = c + (edge ? 0 : dir * amp);
         points.push([x, y]);
-        if (!edge && (!small || (z.land === 'brod' && k === 1))) slots.push({ z, k, n, y, x: c - dir * (region / 2 - 40), dir });
+        if (!edge && (!small || (z.land === 'brod' && k === 1))) {
+          // tábořiště se i na široké obrazovce drží u cesty, ostatní krajina se rozestoupí
+          const away = z.land === 'tabor' ? Math.min(region / 2 - 40, 95) : region / 2 - 40;
+          slots.push({ z, k, n, y, x: c - dir * away, dir, road: x });
+        }
       }
     });
     endY = points.at(-1)[1];
@@ -227,11 +244,11 @@
     const count = new Map();
     let ground = '', objects = '', clearing = '', clearWater = '';
     ford = null;
-    slots.forEach(({ z, x, y, k, dir }) => {
+    slots.forEach(({ z, x, y, k, dir, road: roadX }) => {
       const i = count.get(z) || 0;
       count.set(z, i + 1);
       const list = scenery[z.land];
-      if (z.land === 'tabor' && !i) clearing += `<path d="M${x - 62} ${y - 6}Q${x - 58} ${y - 62} ${x + 8} ${y - 58}L${x + dir * 130} ${y - 66}V${y + 66}L${x + 4} ${y + 60}Q${x - 60} ${y + 56} ${x - 62} ${y - 6}Z" fill="#3f2d1a"/>`;
+      if (z.land === 'tabor' && !i) clearing += `<path d="M${x - 62} ${y - 6}Q${x - 58} ${y - 62} ${x + 8} ${y - 58}L${roadX} ${y - 66}V${y + 66}L${x + 4} ${y + 60}Q${x - 60} ${y + 56} ${x - 62} ${y - 6}Z" fill="#3f2d1a"/>`;
       let name = list[i % list.length];
       if (z.land === 'brod' && i === 1 && region < 330) return; // tady parkuje zelená
       if (['jezero', 'ohen', 'dilna'].includes(name) && i > 2) name = list[0];
@@ -386,6 +403,7 @@
     endWave();
     parked = calm;
     folding = 0;
+    layer.classList.remove('dohorelo');
     length = calm ? total : target();
     foam.last = length;
     if (length > total - 4 || (camp && Math.abs(length - camp.l) < 3)) parked = true;
@@ -397,10 +415,10 @@
     // v tábořišti auto chvíli stojí, i když se stránka posouvá dál
     if (!camp) return y;
     const o = y - camp.y;
-    if (o < -200 || o > 340) return y;
+    if (o < -200 || o > 520) return y;
     if (o < -90) return camp.y - 200 + (o + 200) / 110 * 200;
-    if (o < 140) return camp.y;
-    return camp.y + (o - 140) / 200 * 340;
+    if (o < 280) return camp.y;
+    return camp.y + (o - 280) / 240 * 520;
   }
 
   function target() {
@@ -470,7 +488,12 @@
     drawWake(x, y, angle, zone.water);
     const tent = parked && !folding;
     layer.classList.toggle('v-cili', tent);
-    car.classList.toggle('kempuje', tent && !!camp && Math.abs(length - camp.l) < 3);
+    const camping = tent && !!camp && Math.abs(length - camp.l) < 3;
+    if (camping !== car.classList.contains('kempuje')) {
+      car.classList.toggle('kempuje', camping);
+      layer.classList.toggle('hori', camping);
+      layer.classList.toggle('dohorelo', !camping);
+    }
     car.classList.toggle('klouze', running && !!slide && i > slide[0] + 6 && i < slide[1] - 6);
   }
 
