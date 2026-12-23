@@ -92,6 +92,12 @@
     </svg></div>`;
   main.append(layer);
 
+  // na mobilu je tábořiště přímo v textu ohlasů a ten ho obtéká (velikost je ve style.css)
+  const site = document.createElement('span');
+  site.className = 'misto-tabor';
+  site.setAttribute('aria-hidden', 'true');
+  main.querySelector('[data-teren=tabor] blockquote:nth-of-type(2)')?.prepend(site);
+
   const svg = layer.querySelector('.krajina');
   const car = layer.querySelector('.vuz');
   const shadow = layer.querySelector('.stin');
@@ -250,6 +256,15 @@
       }
     });
 
+    const spot = site.getBoundingClientRect();
+    const siteY = small && spot.height ? spot.top - box.top + spot.height / 2 : 0;
+    if (siteY) {
+      const x = spot.left - box.left + spot.width / 2, k = spot.width / 118, end = width - region / 2;
+      const put = (name, dx, dy, size) => `<g transform="translate(${x + dx * k} ${siteY + dy * k}) scale(${size * k})">${things[name]}</g>`;
+      clearing += `<path d="M${x - 44 * k} ${siteY + 4 * k}Q${x - 42 * k} ${siteY - 34 * k} ${x + 8 * k} ${siteY - 33 * k}L${end} ${siteY - 30 * k}V${siteY + 34 * k}L${x + 8 * k} ${siteY + 40 * k}Q${x - 42 * k} ${siteY + 40 * k} ${x - 44 * k} ${siteY + 4 * k}Z" fill="#3f2d1a"/>`;
+      objects += put('les', -26, -42, .5) + put('les', 8, -50, .38) + put('les', -40, 40, .42) + put('ohen', 4, 5, .72);
+    }
+
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
     svg.innerHTML = `<path class="osa" d="${d}" fill="none"/>`;
@@ -295,7 +310,7 @@
     if (night) {
       const stop = slots.find(k => k.z === night);
       // v úzkém pruhu zastaví až pod ohništěm, aby ho stany nezakryly
-      const y = stop ? stop.y + (region < 200 ? 85 : 0) : (night.top + night.bottom) / 2;
+      const y = stop ? stop.y + (region < 200 ? 85 : 0) : siteY || (night.top + night.bottom) / 2;
       camp = { y, l: table.findIndex(p => p.y >= y) / steps * total };
     }
 

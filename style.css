@@ -115,6 +115,7 @@ main { position: relative; }
 .zapadla .strik, .klouze .strik { opacity: 1; }
 .klouze .strik { fill: #bcd0dd; }
 .zapadla .strik circle, .klouze .strik circle { animation: strik .5s linear infinite; }
+.misto-tabor { display: none; }
 .rodina { visibility: hidden; }
 .klik { pointer-events: all; cursor: pointer; }
 @media (max-width: 900px) { .klik { y: -50px; height: 100px; } }
@@ -139,6 +140,7 @@ main { position: relative; }
   .s-trasou { --pruh: 92px; }
   .s-trasou [data-strana=vpravo] { padding-right: calc(var(--pruh) + 8px); }
   .s-trasou [data-strana=vlevo] { padding-left: calc(var(--pruh) + 8px); }
+  .misto-tabor { display: block; float: right; width: 160px; height: 176px; margin: 0 0 4px 12px; shape-outside: ellipse(50% 50%); }
   .s-trasou { --odbocka: 100px; }
   .s-trasou [data-teren=les], .s-trasou [data-teren=brod] { padding-bottom: var(--odbocka); }
   .s-trasou [data-teren=snih], .s-trasou [data-teren=tabor] { padding-top: var(--odbocka); }
@@ -150,6 +152,7 @@ main { position: relative; }
 @media (max-width: 640px) {
   html { scroll-padding-top: 104px; }
   .s-trasou { --pruh: 56px; --odbocka: 80px; }
+  .misto-tabor { width: min(118px, 30vw); height: min(132px, 34vw); margin: 0 0 4px 8px; }
   header nav { width: 100%; justify-content: space-between; gap: 8px; font-size: 15px; }
   .photos, .cards { grid-template-columns: minmax(0, 1fr); }
 }
