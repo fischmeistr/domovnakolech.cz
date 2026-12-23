@@ -20,6 +20,7 @@
       <g class="strik" fill="#6d6a4c">${[[-46, -22], [-52, -27], [-58, -20], [-46, 22], [-53, 27], [-59, 19], [14, -26], [14, 26]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" style="animation-delay:${-i * .13}s"/>`).join('')}</g>
       <g fill="#1a1b18"><rect x="-39" y="-25" width="20" height="8" rx="3"/><rect x="-39" y="17" width="20" height="8" rx="3"/>
         <rect class="kolo" x="18" y="-25" width="20" height="8" rx="3"/><rect class="kolo prave" x="18" y="17" width="20" height="8" rx="3"/></g>
+      ${[[28, -21], [-29, -21], [-29, 21], [28, 21]].map(([x, y]) => `<g class="retez${x > 0 ? ' kolo' : ''}" visibility="hidden"><rect x="${x - 11.5}" y="${y - 6.5}" width="23" height="13" rx="3.5" fill="#23251f"/><path class="clanky" d="M${x - 10.5} ${y}H${x + 10.5}" stroke="#dfe5e8" stroke-width="13" stroke-dasharray="2.4 3.6"/></g>`).join('')}
       <rect class="rezerva" x="-54" y="-9" width="9" height="18" rx="3" fill="#1a1b18"/>
       <rect x="-47" y="-21" width="93" height="42" rx="7" fill="url(#lak)"/>
       <rect x="43" y="-20" width="5" height="40" rx="2" fill="#33352e"/>
@@ -44,6 +45,7 @@
         <g class="syk" fill="#e9e4d4">${[0, 1, 2].map(i => `<circle cx="${22 + i * 6}" cy="29" r="${3 + i}" style="animation-delay:${-i * .3}s"/>`).join('')}</g>
         <path class="hever" d="M6 20H15V26H6ZM9 26H12V38H9Z" fill="#d33a22"/>
         ${['stare', 'nove'].map(n => `<g class="${n}"><circle r="9.5" fill="#1a1b18" stroke="#55574d"/><circle r="5" fill="${n === 'nove' ? '#d9dcdc' : '#8f8a7a'}"/><circle r="1.8" fill="#1a1b18"/></g>`).join('')}
+        <g class="smotek" fill="none" stroke="#4d5559" stroke-width="3.4"><ellipse rx="5" ry="8"/><ellipse rx="5" ry="8" stroke="#dfe5e8" stroke-width="2" stroke-dasharray="2.4 2"/></g>
         <g class="ridic"><g class="nohy" fill="#2e3a4a"><rect x="-3" y="-6" width="9" height="5" rx="2.5"/><rect x="-3" y="1" width="9" height="5" rx="2.5"/></g>
           <g class="ruce" stroke="#e3b48c" stroke-width="3.5" stroke-linecap="round"><path d="M1-7L8-5"/><path d="M1 7L8 5"/></g>
           <ellipse rx="5" ry="9" fill="#8f9668"/><path d="M-1-8.5A5 9 0 0 1-1 8.5" fill="none" stroke="#626945" stroke-width="1.5"/><circle cx=".5" r="4.6" fill="#e9bd96"/><circle cx="-.5" cy="-1" r="2.4" fill="#f6d4b4"/></g>
@@ -112,7 +114,7 @@
   const car = layer.querySelector('.vuz');
   const shadow = layer.querySelector('.stin');
   const wheels = layer.querySelectorAll('.kolo');
-  const crew = Object.fromEntries(['servis', 'syk', 'hever', 'stare', 'nove', 'ridic', 'nohy', 'ruce', 'prave', 'rezerva'].map(n => [n, car.querySelector(`.${n}`)]));
+  const crew = Object.fromEntries(['servis', 'smotek', 'syk', 'hever', 'stare', 'nove', 'ridic', 'nohy', 'ruce', 'prave', 'rezerva'].map(n => [n, car.querySelector(`.${n}`)]));
   const family = ['david', 'jenka', 'dcera', 'pes'].map(n => car.querySelector(`.${n}`));
   const familyBox = car.querySelector('.rodina');
   const helper = layer.querySelector('.zelena');
@@ -356,6 +358,8 @@
     course = [...table];
     for (let y = goal.y + 6; y < height + 12; y += 6) course.push({ x: goal.x, y, a: goal.a });
 
+    prepareChains(small);
+
     // smyk na sněhu: jednou se utrhne zadek, řidič to přetočí na druhou stranu a srovná
     ride = table;
     slide = null;
@@ -465,6 +469,14 @@
           pieces.push(`<path stroke="${surfaces[type].track}"/>`);
         }
       });
+      // na druhém sněhu nechávají řetězy v kolejích příčné otisky
+      if (chainStops && type !== 'asfalt' && z.land === 'dilna') {
+        const [start, stop] = chainStops.map(c => Math.round(c.l / total * steps));
+        for (let i = start; i < stop; i += 40) {
+          tracks.push({ from: i, to: Math.min(stop, i + 40), shown: -1 });
+          pieces.push(`<path stroke="#7f98a8" stroke-width="${11 * scale}" stroke-dasharray="${2.6 * scale} ${3.8 * scale}"/>`);
+        }
+      }
       return `<clipPath id="kolej${n}"><rect y="${top}" width="${width}" height="${bottom - top}"/></clipPath><g clip-path="url(#kolej${n})" opacity="${type === 'asfalt' ? .45 : .85}">${pieces.join('')}</g>`;
     }).join('');
     ruts.querySelectorAll('g > path').forEach((el, i) => { tracks[i].el = el; });
@@ -566,6 +578,7 @@
       t.el.setAttribute('d', t.shown < 0 ? '' : axles.flatMap(ahead => [-17, 17].map(o => `M${part.map(p =>
         at({ x: p.x + Math.cos(p.a) * ahead * scale * (p.spread || 0), y: p.y + Math.sin(p.a) * ahead * scale * (p.spread || 0), a: p.a }, o * scale)).join('L')}`)).join(''));
     });
+    showChains();
     const zone = zones.find(z => y < z.bottom) || zones.at(-1);
     car.classList.toggle('noc', zone.el.classList.contains('dark'));
     drawWake(x, y, angle, zone.water);
@@ -739,6 +752,82 @@
     if (t > 9.3) endPit();
   }
 
+  // ---------- řetězy: na začátku druhého sněhu je řidič nasadí, na konci zase sundá ----------
+  let chainStops = null, chaining = null;
+  const chains = [...car.querySelectorAll('.retez')], links = [...car.querySelectorAll('.clanky')];
+  // obchůzka kolem auta: chůze mezi koly a u každého kola chvíle práce
+  const round = [
+    { walk: [[6, -26], [10, -37], [28, -38]] }, { wheel: 0 },
+    { walk: [[28, -38], [-29, -38]] }, { wheel: 1 },
+    { walk: [[-29, -38], [-54, -36], [-68, -14], [-68, 14], [-54, 36], [-29, 38]] }, { wheel: 2 },
+    { walk: [[-29, 38], [28, 38]] }, { wheel: 3 },
+    { walk: [[28, 38], [52, 36], [65, 14], [65, -14], [52, -36], [26, -38], [6, -26]] },
+  ];
+  let clock = .5;
+  round.forEach(leg => {
+    const far = leg.walk ? leg.walk.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - leg.walk[i][0], p[1] - leg.walk[i][1]), 0) : 0;
+    leg.from = clock;
+    clock += leg.walk ? far / 140 : .65;
+    leg.to = clock;
+  });
+
+  function prepareChains(small) {
+    endChains();
+    const snow = zones.find(z => z.land === 'dilna');
+    const stop = (y, off) => ({ y, off, armed: true, l: table.findIndex(p => p.y >= y) / (table.length - 1) * total });
+    const old = chainStops;
+    chainStops = snow ? [stop(snow.top + (small ? 75 : 125), false), stop(snow.bottom - Math.max(50, 95 * scale), true)] : null;
+    // po změně velikosti okna se odehraná scénka neopakuje
+    if (old && chainStops) chainStops.forEach((c, i) => { c.armed = old[i].armed; });
+  }
+  function endChains() {
+    if (!chaining) return;
+    chaining = null;
+    car.classList.remove('ceka');
+    show(crew.servis, false);
+    ['ridic', 'smotek'].forEach(n => show(crew[n], false));
+  }
+  const inView = (c, spare) => {
+    const y = main.getBoundingClientRect().top + c.y;
+    return y > 90 - spare && y < innerHeight - 30 + spare;
+  };
+
+  function showChains() {
+    // mimo scénku rozhoduje jen poloha: mezi oběma zastávkami jsou řetězy nasazené
+    const on = !!chainStops && length >= chainStops[0].l - .1 && length < chainStops[1].l - .1;
+    chains.forEach((el, i) => {
+      const work = chaining && round.find(leg => leg.wheel === i), done = work && chaining.t > (work.from + work.to) / 2;
+      el.setAttribute('visibility', (chaining ? done !== chaining.stop.off : on) ? 'visible' : 'hidden');
+    });
+    // články se odvalují podle ujeté vzdálenosti
+    if (on) links.forEach(el => el.setAttribute('stroke-dashoffset', (-length / scale % 6).toFixed(2)));
+  }
+
+  function playChains(dt) {
+    const t = chaining.t += dt, { off } = chaining.stop;
+    length = chaining.stop.l;
+    car.classList.add('ceka');
+    const leg = round.find(leg => t >= leg.from && t < leg.to);
+    let man = null;
+    if (leg && leg.walk) man = along(leg.walk, (t - leg.from) / (leg.to - leg.from));
+    else if (leg) {
+      const left = leg.wheel < 2;
+      man = { x: leg.wheel % 3 ? -29 : 28, y: left ? -38 : 38, a: (left ? 90 : -90) + Math.sin(t * 16) * 14 };
+    }
+    show(crew.ridic, !!man);
+    if (man) {
+      crew.ridic.setAttribute('transform', `translate(${man.x} ${man.y}) rotate(${man.a})`);
+      const step = leg.walk ? Math.sin(t * 24) * 4 : 0;
+      crew.nohy.children[0].setAttribute('transform', `translate(${step} 0)`);
+      crew.nohy.children[1].setAttribute('transform', `translate(${-step} 0)`);
+      crew.smotek.setAttribute('transform', `translate(${man.x + Math.cos(man.a * Math.PI / 180) * 11} ${man.y + Math.sin(man.a * Math.PI / 180) * 11}) rotate(${man.a})`);
+    }
+    // zbylé řetězy nese v rukou: při nasazování k poslednímu kolu, při sundávání od prvního
+    const n = round.indexOf(leg);
+    show(crew.smotek, !!man && !!leg.walk && (off ? n > 1 : n < 8));
+    if (t > clock + .3) endChains();
+  }
+
   // ---------- klik na auto: David, Jenka, dcera a pes vylezou a zamávají ----------
   let wave = null;
   function poseFamily(t) {
@@ -783,7 +872,7 @@
     familyBox.style.visibility = 'hidden';
   }
   car.querySelector('.klik').addEventListener('click', () => {
-    if (wave || rescue || pit || !table.length) return;
+    if (wave || rescue || pit || chaining || !table.length) return;
     wave = { t: 0, y: scrollY };
     if (calm) {
       poseFamily(2);
@@ -800,12 +889,14 @@
     if (rescue) playRescue(dt);
     if (pit && Math.abs(goalY - pitStop.y) > innerHeight * .75) endPit();
     if (pit) playPit(dt);
+    if (chaining && !inView(chaining.stop, 120)) endChains();
+    if (chaining) playChains(dt);
     if (wave && Math.abs(scrollY - wave.y) > innerHeight * .5) endWave();
     if (wave) {
       wave.t += dt;
       if (wave.t > 4.9) endWave(); else poseFamily(wave.t);
     }
-    if (!rescue && !pit && !wave) {
+    if (!rescue && !pit && !chaining && !wave) {
       // po vytažení auto necouvá zpátky do louže, dokud návštěvník nescrolluje nad ni
       if (hold && goal < hold && goal > plan.stuck - 60 * scale) goal = hold; else hold = 0;
       // před odjezdem z tábořiště nebo z cíle se nejdřív složí stany
@@ -842,8 +933,17 @@
           show(crew.servis, true);
         }
       }
+      if (chainStops && !pit && !rescue) chainStops.forEach(c => {
+        if (length < c.l - 120 * scale) c.armed = true;
+        if (c.armed && was < c.l && length >= c.l && inView(c, 0)) {
+          c.armed = false;
+          length = c.l;
+          chaining = { t: 0, stop: c };
+          show(crew.servis, true);
+        }
+      });
       if (length === goal && (length > total - 4 || (camp && Math.abs(length - camp.l) < 3))) { parked = true; folding = 0; }
-      running = !!rescue || !!pit || !!wave || length !== goal;
+      running = !!rescue || !!pit || !!chaining || !!wave || length !== goal;
     }
     flow(dt);
     // po zastavení se nechá hladina uklidnit
