@@ -193,6 +193,24 @@
     return `M${left.join('L')}L${right.reverse().join('L')}Z`;
   }
 
+  // bod trasy i mezi kroky tabulky a kousek za jejím koncem
+  function trailAt(i) {
+    const j = Math.max(0, Math.min(table.length - 1, i)), a = Math.floor(j), t = j - a, past = (i - j) * 6;
+    const p = table[a], q = table[Math.min(table.length - 1, a + 1)];
+    return { x: p.x + (q.x - p.x) * t + Math.cos(p.a) * past, y: p.y + (q.y - p.y) * t + Math.sin(p.a) * past, a: p.a + (q.a - p.a) * t };
+  }
+  // stopa kola protažená z jednoho povrchu do druhého: na hranici je široká a plynule se zužuje do špičky
+  function smear(end, reach, side, half, start) {
+    const left = [], right = [], n = 22;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, p = trailAt(end + (-start + (reach + start) * t));
+      const w = half * (.52 + .48 * (1 - t) ** 3) * Math.sqrt(1 - t ** 4), sway = half * .16 * Math.sin(t * 7 + side) * t;
+      left.push(at(p, side + sway + w));
+      right.push(at(p, side + sway - w));
+    }
+    return `M${left.join('L')}L${right.reverse().join('L')}Z`;
+  }
+
   // ---------- výpočet trasy ----------
   let table = [], total = 0, length = 0, endY = 0, scale = 1, zones = [], tracks = [], ford = null, goalY = 0;
   let ride = [], slide = null, camp = null;
@@ -307,6 +325,8 @@
     table.forEach((p, i) => {
       const a = table[Math.max(0, i - 1)], b = table[Math.min(steps, i + 1)];
       p.a = Math.atan2(b.y - a.y, b.x - a.x);
+      // úhel navazuje na předchozí bod, aby při jízdě doleva nepřeskakoval mezi 180° a -180°
+      if (i) p.a += 2 * Math.PI * Math.round((table[i - 1].a - p.a) / (2 * Math.PI));
       p.v = p.y;
     });
     // na vodorovné silnici se posouvá podle ujeté vzdálenosti, ne podle výšky
@@ -361,7 +381,7 @@
     const asphalt = highways.map(y => `<g stroke-width="${small ? 1.5 : 2.5}"><path d="M0 ${y}H${width}" stroke="#8b8674" stroke-width="${roadHalf * 2 + 8}"/><path d="M0 ${y}H${width}" stroke="#575b5d" stroke-width="${roadHalf * 2}"/>
       <path d="M0 ${y - roadHalf + 4}H${width}M0 ${y + roadHalf - 4}H${width}" stroke="#eceae2"/><path d="M0 ${y}H${width}" stroke="#eceae2" stroke-dasharray="${small ? '11 9' : '22 18'}"/></g>`).join('');
 
-    let clips = '', roads = '', dirt = '';
+    let clips = '', roads = '', dirt = '', spill = '';
     parts.forEach(({ type, from, to, zone }) => {
       const s = surfaces[type];
       if (type === 'asfalt') return;
@@ -376,22 +396,18 @@
         if (type === 'snih') details.push(`<circle r="${4 + 2 * wobble(i)}" transform="translate(${at(p, (i % 2 ? 1 : -1) * road * .56)}) scale(${k})" fill="#f7fbfd" stroke="#b9ccd9" stroke-width="1.5"/>`);
         if (type === 'hlina') details.push(`<circle r="${3 + wobble(i)}" ${place} fill="#a84c10"/>`);
       }
-      // na začátku i na konci povrchu roznesou kola kousky do sousedního úseku
-      [[from, -1, z.top], [to, 1, z.bottom]].forEach(([end, dir, line]) => {
-        const paved = highways.includes(line), n = paved ? 9 : 22, reach = paved ? 1 : .62;
-        for (let i = 0; i < n; i++) {
-          const o = end + dir * i * reach, p = table[Math.max(0, Math.min(steps, Math.round(o)))];
-          const past = Math.max(0, o - steps) - Math.max(0, -o), fade = 1 - i / n;
-          const side = wobble(i * 5 + end) * road * (paved ? .5 : .62);
-          const x = p.x - Math.sin(p.a) * side + Math.cos(p.a) * past * 6, y = p.y + Math.cos(p.a) * side + Math.sin(p.a) * past * 6;
-          if (y < zones[0].top + 6) continue;
-          dirt += `<ellipse cx="${x.toFixed(1)}" cy="${(y + wobble(i * 7 + 2) * 6 * k).toFixed(1)}" rx="${((3 + 7 * fade) * k).toFixed(1)}" ry="${((2 + 4 * fade) * k).toFixed(1)}" fill="${s.road}" opacity="${(.25 + .75 * fade).toFixed(2)}"/>`;
-        }
-      });
+      // kola roznášejí povrch ve směru jízdy do dalšího úseku; v cíli konec cesty schová zaparkované auto
+      const paved = highways.includes(z.bottom), last = zone === zones.length - 1, reach = (paved ? 25 : last ? 7 : 17) * (small ? .6 : 1), id = `stopa${zone}`;
+      const marks = [-17, 17].map((o, w) => smear(to, reach * (1 + .12 * wobble(to + w * 5)), o * k, 10 * k, paved ? 7 * (small ? .5 : 1) : .6)).join('');
+      // barva cestou slábne, takže stopa nekončí ostře
+      const p0 = trailAt(to), p1 = trailAt(to + reach);
+      clips += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${p0.x}" y1="${p0.y}" x2="${p1.x}" y2="${p1.y}"><stop offset=".3" stop-color="${s.road}"/><stop offset="1" stop-color="${s.road}" stop-opacity="0"/></linearGradient>`;
+      const mark = `<path d="${marks}" fill="url(#${id})"/>`;
+      if (paved) spill += mark; else dirt += mark;
       roads += `<g clip-path="url(#usek${zone})"><path d="${ribbon(a, b, road / 2 + 6 * k, s.rough * k)}" fill="${s.edge}"/><path d="${ribbon(a, b, road / 2, s.rough * k)}" fill="${s.road}"/>${details.join('')}</g>`;
     });
 
-    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}${roads}${asphalt}${dirt}<g class="koleje" fill="none" stroke-width="${7 * scale}"></g>
+    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}${roads}${asphalt}${spill}<g class="koleje" fill="none" stroke-width="${7 * scale}"></g>${dirt}
       <g class="voda">${ground}</g>
       <g clip-path="url(#rybnik)"><g class="brazda" fill="none" stroke="#e4f4f6" stroke-linecap="round" visibility="hidden">
         <rect class="pena" x="-51" y="-27" width="102" height="54" rx="13" fill="#e4f4f6" fill-opacity=".25" stroke-width="2.5" stroke-opacity=".6"/>
