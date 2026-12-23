@@ -97,7 +97,8 @@ main { position: relative; }
 .s-trasou [data-strana=vlevo] { padding-left: max(var(--gutter), var(--pruh) + 28px); }
 .trasa-vrstva { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .krajina { position: absolute; inset: 0; display: block; }
-.auto { position: absolute; left: -60px; top: -40px; width: 120px; height: 80px; will-change: transform; }
+/* plocha je větší než auto, aby Safari neořezávalo řidiče, rodinu, stany a světla */
+.auto { position: absolute; left: -200px; top: -140px; width: 400px; height: 280px; will-change: transform; }
 .auto svg { display: block; overflow: visible; width: 100%; height: 100%; }
 .stin { fill: #000; opacity: .28; }
 .kolo { transform-box: fill-box; transform-origin: center; }
