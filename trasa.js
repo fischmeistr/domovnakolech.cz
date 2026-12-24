@@ -10,8 +10,8 @@
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = `
     <svg class="krajina"></svg>
-    <div class="auto stin"><svg viewBox="-200 -140 400 280"><rect x="-47" y="-23" width="94" height="46" rx="8"/></svg></div>
-    <div class="auto vuz"><svg viewBox="-200 -140 400 280">
+    <div class="auto stin"><svg viewBox="-200 -200 400 400"><rect x="-47" y="-23" width="94" height="46" rx="8"/></svg></div>
+    <div class="auto vuz"><svg viewBox="-200 -200 400 400">
       <defs>
         <linearGradient id="svetlo"><stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
         <linearGradient id="lak" x2="0" y2="1"><stop offset="0" stop-color="#e6d3a8"/><stop offset="1" stop-color="#bfa674"/></linearGradient>
@@ -56,6 +56,11 @@
           <path d="M-2 18H31V58Q14 62-2 58Z" fill="#0003" transform="translate(5 -3)"/>
           <rect y="17" width="29" height="39" rx="2" fill="#f4e8c4"/><path d="M0 56L14.5 43L29 56Z" fill="#d8c48f"/><path d="M8 56L14.5 47L21 56Z" fill="#4a4a3c"/>
           <path d="M0 18H29" stroke="#8d7950" stroke-width="2.5"/></g></g>`).join('')}
+      <g class="piknik" visibility="hidden">
+        ${['#4f7a5a', '#c2542f', '#3f6d8c'].map(c => `<g class="zidle"><rect x="-10" y="-10" width="23" height="24" rx="4" fill="#0003"/><path d="M-10-8V11M10-8V11" stroke="#2b2d28" stroke-width="2.6" stroke-linecap="round"/><rect x="-9" y="-6" width="18" height="17" rx="2.5" fill="${c}"/><rect x="-11" y="-12" width="22" height="7" rx="3" fill="${c}"/><path d="M-9-5.500H9" stroke="#0004" stroke-width="1.5"/></g>`).join('')}
+        <g class="stul"><rect x="-15" y="-7" width="36" height="21" rx="2" fill="#0004"/><rect x="-18" y="-10" width="36" height="20" rx="2" fill="#d9b67c"/><path d="M-18-5H18M-18 0H18M-18 5H18" stroke="#a9834b" stroke-width="1.2"/><rect x="-18" y="-10" width="36" height="20" rx="2" fill="none" stroke="#7d5f35" stroke-width="1.4"/>
+          <g class="prostreno"><circle cx="11.500" cy="1" r="3.200" fill="#f3efe4"/><circle cx="11.500" cy="1" r="2" fill="#6b3f22"/><circle cx="-11.500" cy="1" r="3.200" fill="#f3efe4"/><circle cx="-11.500" cy="1" r="2" fill="#6b3f22"/><circle cx="4" cy="-6" r="2.600" fill="#e86a9a"/><circle cx="4" cy="-6" r="1.600" fill="#f7e3b0"/><ellipse cx="0" cy="3.500" rx="5" ry="3.800" fill="#f3efe4"/><path d="M-3 3.500Q0-.5 3 3.500Q0 6.500-3 3.500Z" fill="#c98a3a"/><circle cx="-6" cy="-6" r="2.800" fill="#33564a"/><circle cx="-6" cy="-6" r="1.300" fill="#c9d0d3"/></g></g>
+      </g>
       <g class="rodina" fill="#e9bd96">
         <g class="dvere" stroke="#d6c08d" stroke-width="3" stroke-linecap="round"><path d="M17-21L9-35M17 21L9 35M-10-21L-18-35M-10 21L-18 35"/></g>
         <g class="david"><g class="postava">
@@ -89,7 +94,7 @@
       </g>
       <rect class="klik" x="-54" y="-28" width="108" height="56" fill="none"/>
     </svg></div>
-    <div class="auto zelena"><svg viewBox="-200 -140 400 280">
+    <div class="auto zelena"><svg viewBox="-200 -200 400 400">
       <defs><linearGradient id="zelen" x2="0" y2="1"><stop offset="0" stop-color="#5c8a55"/><stop offset="1" stop-color="#31552f"/></linearGradient></defs>
       <rect x="-45" y="-12" width="98" height="46" rx="8" fill="#0004"/>
       <g fill="#1a1b18"><rect x="-41" y="-26" width="21" height="9" rx="3"/><rect x="-41" y="17" width="21" height="9" rx="3"/><rect x="19" y="-26" width="21" height="9" rx="3"/><rect x="19" y="17" width="21" height="9" rx="3"/></g>
@@ -491,7 +496,13 @@
     length = calm ? total : finishSkid(target());
     foam.last = length;
     if (length > total - 4 || (camp && Math.abs(length - camp.l) < 3)) parked = true;
+    // po změně velikosti okna zůstane posádka sedět, při načtení stránky dole teprve vyleze
+    const finished = length > total - 4;
+    picnic = calm || (finished && picnic >= picnicEnd) ? picnicEnd : 0;
+    choosePlace();
     draw();
+    posePicnic();
+    if (finished) go();
   }
 
   // ---------- pohyb ----------
@@ -869,13 +880,81 @@
   }
   function endWave() {
     wave = null;
-    familyBox.style.visibility = 'hidden';
+    if (picnic >= picnicEnd) posePicnic(); else familyBox.style.visibility = 'hidden';
+  }
+
+  // ---------- v cíli posádka vyleze, rozloží stolek a židličky a přisedne si ----------
+  let picnic = 0;
+  const picnicStart = 1.5, picnicEnd = picnicStart + 4.2; // nejdřív se rozloží střešní stany
+  const picnicBox = car.querySelector('.piknik'), board = picnicBox.querySelector('.stul'), chairs = [...picnicBox.querySelectorAll('.zidle')];
+  // Místa pro stolek a cesty k nim v souřadnicích auta. Přednost má to vlevo od žebříků;
+  // kde by zakrylo kontakty, sedne si posádka vedle kapoty. Sedí se čelem k návštěvníkovi.
+  const camps = [
+    { x: -60, y: 128, moves: [
+      [[0, 2, [[6, -26], [0, -38], [-52, -38], [-68, 0], [-66, 50], [-44, 98]]], [3.2, 3.5, [[-44, 98], [-60, 96]]]],
+      [[.2, 1.7, [[24, 22], [30, 50], [26, 84], [-10, 110], [-42, 146]]], [3, 3.4, [[-42, 146], [-60, 160]]]],
+      [[1.4, 2.9, [[-48, 26], [-62, 44], [-84, 80], [-86, 112], [-79, 128]]]],
+      [[2.2, 4, [[-18, -22], [-22, -40], [-56, -40], [-72, -4], [-70, 58], [-54, 78], [-28, 92], [-26, 128]]]],
+    ] },
+    { x: 52, y: 75, moves: [
+      [[0, 1.6, [[6, -26], [10, -40], [56, -38], [66, 0], [61, 50]]], [3.2, 3.5, [[61, 50], [52, 43]]]],
+      [[.2, 1.4, [[24, 22], [27, 36], [60, 56], [61, 94]]], [3, 3.4, [[61, 94], [52, 107]]]],
+      [[.7, 3, [[-48, 26], [-60, 40], [-56, 90], [0, 94], [24, 86], [33, 75]]]],
+      [[2.1, 3.6, [[-18, -22], [-22, -40], [54, -42], [66, -16], [66, 4]]]],
+    ] },
+  ];
+  const sizes = [.95, .9, .74, .75];
+  let place = camps[0];
+
+  function choosePlace() {
+    const box = main.getBoundingClientRect(), end = table[table.length - 1], range = document.createRange(), texts = [];
+    const walker = document.createTreeWalker(zones.at(-1).el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      range.selectNodeContents(walker.currentNode);
+      texts.push(...range.getClientRects());
+    }
+    // auto v cíli míří dolů, takže jeho pravý bok je na stránce vlevo
+    place = camps.find(c => {
+      const x = box.left + end.x - c.y * scale, y = box.top + end.y + c.x * scale, w = 45 * scale + 4, h = 34 * scale + 2;
+      return x > w && !texts.some(t => t.width && t.left < x + w && t.right > x - w && t.top < y + h && t.bottom > y - h);
+    }) || camps[1];
+    picnicBox.setAttribute('transform', `translate(${place.x} ${place.y}) rotate(-90)`);
+  }
+  const seats = [[32, 0], [-32, 0], [0, -19]]; // místa židlí v souřadnicích stolku
+  const phase = (t, from, to) => ease(Math.max(0, Math.min(1, (t - from) / (to - from))));
+
+  function posePicnic(waving = -1) {
+    const t = picnic - picnicStart, on = t > 0;
+    picnicBox.setAttribute('visibility', t > .15 ? 'visible' : 'hidden');
+    familyBox.style.visibility = on ? 'visible' : 'hidden';
+    car.classList.toggle('sedi', picnic >= picnicEnd);
+    if (!on) return;
+    car.querySelector('.dvere').style.visibility = 'hidden';
+    const big = scale < .6 ? 1.15 : 1, angle = pose.a * 180 / Math.PI;
+    const at = place.moves.map((moves, i) => {
+      const [from, to, path] = moves.findLast(m => t >= m[0]) || moves[0], k = (t - from) / (to - from), p = along(path, k);
+      const out = Math.max(0, Math.min(1, (t - moves[0][0]) / .25)), hop = k > 0 && k < 1 ? Math.abs(Math.sin(t * 13 + i)) * 2 : 0;
+      family[i].setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${-angle}) translate(0 ${-hop}) scale(${sizes[i] * big * (.4 + .6 * out)})`);
+      family[i].style.opacity = out;
+      const arm = family[i].querySelector('.mava');
+      if (arm) arm.setAttribute('transform', `rotate(${waving >= 0 ? Math.sin(waving * 11 + i * 1.3) * 24 - 4 : 150} 8 3)`);
+      else ['.ocas', '.telo'].forEach(n => family[i].querySelector(n).removeAttribute('transform'));
+      return [place.y - p.y, p.x - place.x]; // poloha v souřadnicích stolku
+    });
+    // David nese složený stolek, Jenka židličky; na místě se rozloží
+    const lay = (el, [fromX, fromY], [x, y], k) => el.setAttribute('transform', `translate(${fromX + (x - fromX) * k} ${fromY + (y - fromY) * k}) scale(${.55 + .45 * k} ${.25 + .75 * k})`);
+    lay(board, [at[0][0] - 9 * big, at[0][1] + 6], [0, 2], phase(t, 2.05, 2.5));
+    board.querySelector('.prostreno').setAttribute('opacity', phase(t, 3.6, 4));
+    chairs.forEach((el, i) => {
+      const order = [2, 0, 1][i];
+      lay(el, [at[1][0] + 8 * big, at[1][1] + 6 + order * 2.5], seats[i], phase(t, 2.2 + order * .3, 2.55 + order * .3));
+    });
   }
   car.querySelector('.klik').addEventListener('click', () => {
-    if (wave || rescue || pit || chaining || !table.length) return;
+    if (wave || rescue || pit || chaining || !table.length || (picnic > picnicStart && picnic < picnicEnd)) return;
     wave = { t: 0, y: scrollY };
     if (calm) {
-      poseFamily(2);
+      if (picnic) posePicnic(2); else poseFamily(2);
       setTimeout(endWave, 4000);
     } else go();
   });
@@ -894,18 +973,22 @@
     if (wave && Math.abs(scrollY - wave.y) > innerHeight * .5) endWave();
     if (wave) {
       wave.t += dt;
-      if (wave.t > 4.9) endWave(); else poseFamily(wave.t);
+      if (wave.t > 4.9) endWave(); else if (picnic >= picnicEnd) posePicnic(wave.t); else poseFamily(wave.t);
     }
     if (!rescue && !pit && !chaining && !wave) {
       // po vytažení auto necouvá zpátky do louže, dokud návštěvník nescrolluje nad ni
       if (hold && goal < hold && goal > plan.stuck - 60 * scale) goal = hold; else hold = 0;
       // před odjezdem z tábořiště nebo z cíle se nejdřív složí stany
       if (parked && Math.abs(goal - length) > 3) {
-        folding += dt;
+        // posádka nejdřív rychle sbalí stolek a nastoupí
+        if (picnic) {
+          picnic = Math.max(0, picnic - dt * 8);
+          posePicnic();
+        } else folding += dt;
         if (folding > .4) { parked = false; folding = 0; }
       }
       const gap = goal - length, was = length;
-      if (parked && folding) running = true;
+      if (parked && (folding || (picnic && Math.abs(gap) > 3))) running = true;
       else if (Math.abs(gap) < 1.5) length = goal; else {
         let step = gap * (1 - Math.exp(-dt * 7));
         // smyk má svoje tempo, aby byl vidět, i když návštěvník scrolluje rychle
@@ -943,7 +1026,13 @@
         }
       });
       if (length === goal && (length > total - 4 || (camp && Math.abs(length - camp.l) < 3))) { parked = true; folding = 0; }
-      running = !!rescue || !!pit || !!chaining || !!wave || length !== goal;
+      const resting = parked && length === goal && length > total - 4;
+      if (resting && picnic < picnicEnd) {
+        if (!picnic) choosePlace();
+        picnic = Math.min(picnicEnd, picnic + dt);
+        posePicnic();
+      }
+      running = (resting && picnic < picnicEnd) || !!rescue || !!pit || !!chaining || !!wave || length !== goal;
     }
     flow(dt);
     // po zastavení se nechá hladina uklidnit

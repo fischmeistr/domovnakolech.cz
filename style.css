@@ -98,7 +98,7 @@ main { position: relative; }
 .trasa-vrstva { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .krajina { position: absolute; inset: 0; display: block; }
 /* plocha je větší než auto, aby Safari neořezávalo řidiče, rodinu, stany a světla */
-.auto { position: absolute; left: -200px; top: -140px; width: 400px; height: 280px; will-change: transform; }
+.auto { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; will-change: transform; }
 .auto svg { display: block; overflow: visible; width: 100%; height: 100%; }
 .stin { fill: #000; opacity: .28; }
 .kolo { transform-box: fill-box; transform-origin: center; }
@@ -124,6 +124,8 @@ main { position: relative; }
 .syk circle { animation: syk .9s linear infinite; }
 .zelena { visibility: hidden; }
 .zelena.jede { visibility: visible; }
+.sedi .ocas { animation: ocas .3s ease-in-out infinite alternate; transform-origin: 0 -11px; }
+@keyframes ocas { from { transform: rotate(-34deg); } to { transform: rotate(34deg); } }
 @keyframes syk { from { opacity: .8; transform: none; } to { opacity: 0; transform: translateY(16px); } }
 @keyframes blik { from { opacity: 1; } to { opacity: 0; } }
 @keyframes strik { from { opacity: 1; transform: translateX(8px); } to { opacity: 0; transform: translateX(-26px); } }
