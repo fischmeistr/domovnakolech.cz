@@ -92,9 +92,10 @@ footer nav a { padding: 10px 0; }
 
 /* Trasa s autem (trasa.js) */
 main { position: relative; }
-.s-trasou { --pruh: max(150px, 15vw); }
-.s-trasou [data-strana=vpravo] { padding-right: max(var(--gutter), var(--pruh) + 28px); }
-.s-trasou [data-strana=vlevo] { padding-left: max(var(--gutter), var(--pruh) + 28px); }
+/* obsah se odsazuje od trasy (--odstup) a na široké obrazovce se celý posune na druhou stranu (--posun) */
+.s-trasou { --pruh: max(150px, 15vw); --odstup: clamp(44px, 5vw, 88px); --posun: clamp(0px, (100vw - 1440px) * .3, 88px); }
+.s-trasou [data-strana=vpravo] { padding-right: calc(max(var(--gutter), var(--pruh)) + var(--odstup)); padding-left: calc(var(--gutter) - var(--posun)); }
+.s-trasou [data-strana=vlevo] { padding-left: calc(max(var(--gutter), var(--pruh)) + var(--odstup)); padding-right: calc(var(--gutter) - var(--posun)); }
 .trasa-vrstva { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .krajina { position: absolute; inset: 0; display: block; }
 /* plocha je větší než auto, aby Safari neořezávalo řidiče, rodinu, stany a světla */
@@ -153,9 +154,9 @@ main { position: relative; }
 @media (max-width: 900px) {
   .hero { min-height: 0; background: #a9cdf0; }
   .hero-text { width: auto; padding-right: var(--gutter); }
-  .s-trasou { --pruh: 92px; }
-  .s-trasou [data-strana=vpravo] { padding-right: calc(var(--pruh) + 8px); }
-  .s-trasou [data-strana=vlevo] { padding-left: calc(var(--pruh) + 8px); }
+  .s-trasou { --pruh: 92px; --odstup: 24px; }
+  .s-trasou [data-strana=vpravo] { padding-right: calc(var(--pruh) + var(--odstup)); }
+  .s-trasou [data-strana=vlevo] { padding-left: calc(var(--pruh) + var(--odstup)); }
   .misto-tabor { display: block; float: right; width: 160px; height: 176px; margin: 0 0 4px 12px; shape-outside: ellipse(50% 50%); }
   .s-trasou { --odbocka: 100px; }
   .s-trasou [data-teren=les], .s-trasou [data-teren=brod] { padding-bottom: var(--odbocka); }
@@ -167,7 +168,7 @@ main { position: relative; }
 }
 @media (max-width: 640px) {
   html { scroll-padding-top: 104px; }
-  .s-trasou { --pruh: 56px; --odbocka: 80px; }
+  .s-trasou { --pruh: 56px; --odstup: 14px; --odbocka: 80px; }
   .misto-tabor { width: min(118px, 30vw); height: min(132px, 34vw); margin: 0 0 4px 8px; }
   header nav { width: 100%; justify-content: space-between; gap: 8px; font-size: 15px; }
   .photos, .cards { grid-template-columns: minmax(0, 1fr); }
