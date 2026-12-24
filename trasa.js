@@ -178,6 +178,24 @@
     dilna: `<path d="M-38-34H36V36H-38Z" transform="translate(10 11)" fill="#0002"/><path d="M-38-34H36V1H-38Z" fill="#b5583a"/><path d="M-38 1H36V36H-38Z" fill="#8c3f28"/>
       <path d="M-38-22H36M-38-10H36M-38 13H36M-38 25H36" stroke="#0002" stroke-width="2"/><path d="M-38 1H36" stroke="#d98a6a" stroke-width="3"/><path d="M-38-34H36V-14Q24-8 14-15T-8-12T-26-15T-38-10Z" fill="#f6fafc"/><path d="M-38 36V26Q-24 20-12 27T14 25T36 27V36Z" fill="#dbe7ee"/><rect x="12" y="-24" width="11" height="13" fill="#e9e2d6"/><rect x="15" y="-21" width="5" height="7" fill="#333"/>`,
   };
+  // drobnosti rozházené kolem trati a po volných místech stránky
+  Object.assign(things, {
+    kaminky: '<g fill="#0002"><ellipse cx="-5" cy="3" rx="7" ry="5"/><ellipse cx="10" cy="-3" rx="5" ry="4"/><ellipse cx="7" cy="11" rx="4" ry="3"/></g><g fill="#a89672"><ellipse cx="-7" rx="7" ry="5"/><ellipse cx="8" cy="-5" rx="5" ry="4"/><ellipse cx="5" cy="9" rx="4" ry="3"/></g><path d="M-12-1Q-9-5-3-3M5-7Q8-9 11-6" fill="none" stroke="#cdbd97" stroke-width="2" stroke-linecap="round"/>',
+    parez: '<ellipse cx="4" cy="5" rx="15" ry="13" fill="#0005"/><path d="M-13-4L-19-10L-9-11Q0-17 9-10L17-11L13-2Q15 6 7 11L6 18L-1 13Q-12 12-13-4Z" fill="#5a3f27"/><circle r="9.5" fill="#b98f5e"/><g fill="none" stroke="#8c6539" stroke-width="1.5"><circle r="6"/><circle r="2.5"/></g>',
+    houby: '<g fill="#0005"><circle cx="-3" cy="4" r="9"/><circle cx="13" cy="10" r="6"/></g><g fill="#c8402c"><circle cx="-6" r="9"/><circle cx="10" cy="7" r="6"/></g><g fill="#f5ead9"><circle cx="-9" cy="-3" r="1.9"/><circle cx="-3" cy="-4" r="1.6"/><circle cx="-5" cy="3" r="2"/><circle cx="-11" cy="3" r="1.3"/><circle cx="8" cy="5" r="1.4"/><circle cx="12" cy="8" r="1.5"/></g>',
+    kapradi: '<g fill="none" stroke-linecap="round"><path d="M0 0L-15-9M0 0L-3-18M0 0L13-12M0 0L17 5M0 0L4 17M0 0L-13 11" stroke="#3f5a37" stroke-width="6"/><path d="M0 0L-13-8M0 0L-3-15M0 0L11-10M0 0L14 4M0 0L3 14M0 0L-11 9" stroke="#64834f" stroke-width="2"/></g>',
+    // zaječí stopy: vepředu dvě dlouhé vedle sebe, za nimi dvě krátké za sebou
+    stopy: `<g fill="#a3bccd" transform="rotate(28)">${[-57, -19, 19, 57].map((y, i) => `<g transform="translate(${[6, -2, -4, 3][i]} ${y}) scale(1.35)"><ellipse cx="-4" cy="-6" rx="2.2" ry="5"/><ellipse cx="4" cy="-7" rx="2.2" ry="5"/><circle cy="4" r="2.2"/><circle cx="1" cy="11" r="2.2"/></g>`).join('')}</g>`,
+  });
+  const girth = { les: 30, snih: 30, kamen: 26, skala: 26, duna: 46, zavej: 44, trava: 25, kaminky: 14, parez: 19, houby: 15, kapradi: 19, stopy: 70 };
+  // u trati jsou hlavně drobné věci, dál od ní i větší
+  const litter = {
+    pisek: [['trava', 'kaminky', 'kamen', 'kaminky'], ['duna', 'trava', 'kamen', 'duna', 'kaminky']],
+    les: [['kapradi', 'houby', 'les', 'parez', 'kapradi'], ['les', 'les', 'kapradi', 'les', 'parez']],
+    snih: [['skala', 'snih', 'zavej', 'snih'], ['snih', 'stopy', 'snih', 'zavej', 'stopy']],
+    cil: [['trava', 'kaminky', 'kamen'], ['trava', 'kamen', 'trava', 'kaminky']],
+  };
+  Object.assign(litter, { brod: litter.pisek, tabor: litter.les, dilna: litter.snih });
   const scenery = {
     pisek: ['duna', 'kamen', 'duna'],
     les: ['les', 'les', 'les'],
@@ -188,6 +206,65 @@
     cil: ['trava'],
   };
   const mates = { les: 'les', snih: 'zavej', skala: 'snih', kamen: 'trava', trava: 'kamen', ohen: 'les', duna: 'duna' };
+
+  // Rozhází drobnosti na volná místa: vynechá trať, texty a fotky i prostor, kde se odehrávají scénky.
+  // Náhoda má pevný začátek, takže po načtení i změně velikosti okna vyjde krajina pokaždé stejně.
+  function scatter(small, slots, highways, region) {
+    let seed = 7, out = '';
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const width = main.clientWidth, box = main.getBoundingClientRect(), steps = table.length - 1, gap = small ? 5 : 12;
+    const end = table[steps], here = l => pointAt(l), busy = [];
+    const keep = (p, r) => p && busy.push({ x: p.x, y: p.y, r: r * scale });
+    if (pitStop) keep(here(pitStop.l), 92);
+    if (chainStops) chainStops.forEach(c => keep(here(c.l), 92));
+    if (camp) keep(here(camp.l), 115);
+    if (plan) {
+      keep(plan.spot, 75);
+      for (let t = 0; t < 1; t += .1) keep(plan.arrive.path.getPointAtLength(plan.arrive.l * t), 45);
+      keep(here(plan.stuck + plan.pull), 95);
+    }
+    keep(end, 115);
+    keep({ x: end.x - place.y * scale, y: end.y + place.x * scale }, 85);
+    slots.forEach(({ z, x, y, dir }) => {
+      busy.push({ x, y, r: z.land === 'tabor' ? 100 : 46 }, { x: x - dir * 14, y: y - 62, r: 28 });
+    });
+
+    zones.forEach(z => {
+      const texts = [...z.el.querySelectorAll('h2, h3, p, li, dl > div, img, figcaption, blockquote, address, a')].map(el => {
+        const t = el.getBoundingClientRect();
+        return { l: t.left - box.left, r: t.right - box.left, t: t.top - box.top, b: t.bottom - box.top };
+      });
+      const road = table.map((p, i) => ({ x: p.x, y: p.y, r: (slide && i > slide[0] && i < slide[1] ? 58 : 32) * scale })).filter((p, i) => i % 3 === 0 && p.y > z.top - 80 && p.y < z.bottom + 80);
+      const put = (x, y, name, size, space) => {
+        const r = girth[name] * size, low = z.top + (highways.includes(z.top) ? 34 * (small ? .5 : 1) : 0) + r, high = z.bottom - (highways.includes(z.bottom) ? 34 * (small ? .5 : 1) : 0) - r;
+        // u kraje stránky smí být věc napůl schovaná
+        if (x < 0 || x > width || y < low + 4 || y > high - 4) return;
+        if (z.water && y > z.water[0] - r - 24 && y < z.water[1] + r + 24 && (z.side === 'vlevo' ? x < region + r : x > width - region - r)) return;
+        if (texts.some(t => Math.hypot(Math.max(t.l - x, 0, x - t.r), Math.max(t.t - y, 0, y - t.b)) < r + space)) return;
+        if (road.some(p => Math.hypot(p.x - x, p.y - y) < p.r + r + 4 * scale)) return;
+        if (busy.some(p => Math.hypot(p.x - x, p.y - y) < p.r + r + gap)) return;
+        busy.push({ x, y, r });
+        out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${size.toFixed(2)})">${things[name]}</g>`;
+        return true;
+      };
+      const [close, away] = litter[z.land], fit = small ? scale : 1;
+      // podél trati po obou stranách
+      const along = table.filter(p => p.y > z.top && p.y < z.bottom);
+      const step = small ? 5 : 8;
+      for (let i = 0; i < along.length; i += step) {
+        const p = along[i], size = (.42 + random() * .4) * fit, side = random() < .5 ? -1 : 1, far = (40 + random() * random() * 120) * fit;
+        put(p.x - Math.sin(p.a) * side * far, p.y + Math.cos(p.a) * side * far, close[i / step % close.length], size, small ? 9 : 24);
+      }
+      // a sem tam po zbytku stránky, s většími rozestupy
+      const tries = Math.round(width * (z.bottom - z.top) / 26000), spread = small ? 70 : 150, lone = [];
+      for (let i = 0; i < tries; i++) {
+        const x = random() * width, y = z.top + random() * (z.bottom - z.top), size = small ? .3 + random() * .2 : .55 + random() * .5;
+        if (lone.some(p => Math.hypot(p.x - x, p.y - y) < spread)) continue;
+        if (put(x, y, away[i % away.length], size, small ? 10 : 36)) lone.push({ x, y });
+      }
+    });
+    svg.querySelector('.drobnosti').innerHTML = out;
+  }
 
   // ---------- povrchy cesty ----------
   const surfaces = {
@@ -484,7 +561,7 @@
       }
     });
 
-    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}${roads}${asphalt}${spill}<g class="koleje" fill="none" stroke-linejoin="round" stroke-width="${7 * scale}"></g>${dirt}<g class="rezy" fill="none" stroke-width="${7 * scale}">${fades.map(f => `<g clip-path="url(#za${f.zone})"><path stroke="url(#rez${f.zone})"/></g>`).join('')}</g>
+    svg.innerHTML = `<defs>${clips}<clipPath id="rybnik"><path d="${clearWater}"/></clipPath></defs>${clearing}<g class="drobnosti"></g>${roads}${asphalt}${spill}<g class="koleje" fill="none" stroke-linejoin="round" stroke-width="${7 * scale}"></g>${dirt}<g class="rezy" fill="none" stroke-width="${7 * scale}">${fades.map(f => `<g clip-path="url(#za${f.zone})"><path stroke="url(#rez${f.zone})"/></g>`).join('')}</g>
       <g class="voda">${ground}</g>
       <g clip-path="url(#rybnik)"><g class="brazda" fill="none" stroke="#e4f4f6" stroke-linecap="round" visibility="hidden">
         <rect class="pena" x="-51" y="-27" width="102" height="54" rx="13" fill="#e4f4f6" fill-opacity=".25" stroke-width="2.5" stroke-opacity=".6"/>
@@ -541,6 +618,7 @@
     const finished = length > total - 4;
     picnic = calm || (finished && picnic >= picnicEnd) ? picnicEnd : 0;
     choosePlace();
+    scatter(small, slots, highways, region);
     draw();
     posePicnic();
     go();
