@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Povolené je jen to, co leží přímo na webu. Při přidání mapy, videa nebo statistik je potřeba pravidla rozšířit,
+     při změně skriptu níže přepočítat jeho otisk (sha256). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rSGnO0ytbvzJ7jBnPGYmXfajAKCHLcSj9j+mxFtJb4M='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Domov na kolech | střešní stany, autokapsáře a vestavby na míru</title>
 <meta name="description" content="Rodinná dílna z Jedomělic. Na míru vyrábíme střešní stany, okenní autokapsáře a cestovatelské vestavby do aut.">
 <link rel="canonical" href="https://domovnakolech.cz/">
@@ -11,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://domovnakolech.cz/">
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add("s-trasou")</script>
+<script>document.documentElement.classList.add("s-trasou");addEventListener("load",()=>document.querySelector(".trasa-vrstva")||document.documentElement.classList.remove("s-trasou"))</script>
 <script src="trasa.js" defer></script>
 </head>
 <body>
@@ -29,7 +33,7 @@
 
 <main id="obsah">
 <section class="hero" id="top">
-  <img src="img/uvod-toyota-na-skale.jpg" width="2048" height="1365" alt="Terénní Toyota se střešními stany na skalní vyhlídce nad horami" fetchpriority="high">
+  <img src="img/uvod-toyota-na-skale.jpg" srcset="img/uvod-toyota-na-skale-960.jpg 960w, img/uvod-toyota-na-skale-1440.jpg 1440w, img/uvod-toyota-na-skale.jpg 2048w" sizes="(max-width: 900px) 113vw, 100vw" width="2048" height="1365" alt="Terénní Toyota se střešními stany na skalní vyhlídce nad horami" fetchpriority="high">
   <div class="hero-text">
     <h1>Uděláme z&nbsp;vašeho auta domov na&nbsp;kolech</h1>
     <p>Střešní stany, autokapsáře a&nbsp;vestavby na míru. Vyrábíme je v&nbsp;naší rodinné dílně a&nbsp;sami s&nbsp;nimi cestujeme.</p>
@@ -50,13 +54,13 @@
       </ul>
       <p>Starší stan vám také zrenovujeme. Na možnost zapůjčení se nás zeptejte.</p>
     </div>
-    <img class="tall" loading="lazy" src="img/stresni-stan.jpg" width="1400" height="934" alt="Toyota s rozloženým střešním stanem a žebříky před dílnou">
+    <img class="tall" loading="lazy" src="img/stresni-stan.jpg" srcset="img/stresni-stan-640.jpg 640w, img/stresni-stan-1000.jpg 1000w, img/stresni-stan.jpg 1400w" sizes="(max-width: 640px) calc(95vw - 70px), (max-width: 900px) calc(95vw - 116px), min(38vw, 590px)" decoding="async" width="1400" height="934" alt="Toyota s rozloženým střešním stanem a žebříky před dílnou">
   </div>
 </section>
 
 <section class="band dark" data-teren="les" data-strana="vpravo">
   <div class="split flip">
-    <img class="tall" loading="lazy" src="img/autokapsar.jpg" width="1280" height="960" alt="Šedo-oranžový okenní autokapsář v Toyotě">
+    <img class="tall" loading="lazy" src="img/autokapsar.jpg" srcset="img/autokapsar-640.jpg 640w, img/autokapsar-1000.jpg 1000w, img/autokapsar.jpg 1280w" sizes="(max-width: 640px) calc(95vw - 70px), (max-width: 900px) calc(95vw - 116px), min(38vw, 590px)" decoding="async" width="1280" height="960" alt="Šedo-oranžový okenní autokapsář v Toyotě">
     <div>
       <h2>Autokapsáře podle tvaru okna</h2>
       <p class="lead">Místo, které v&nbsp;autě obvykle zůstane nevyužité, proměníme v&nbsp;úložný prostor. Na sklo drží podtlakovými přísavkami.</p>
@@ -72,8 +76,8 @@
   <h2>Vestavby od bedny s&nbsp;kuchyňkou po celé obytné auto</h2>
   <p class="lead">Každou vestavbu stavíme podle toho, jak cestujete. Stačí vám pár šuplíků, nebo chcete spát, vařit a&nbsp;topit? Zvládneme obojí.</p>
   <div class="photos">
-    <figure><img loading="lazy" src="img/vestavba-dakar.jpg" width="1020" height="680" alt="Zásuvkový systém v kufru Toyoty"><figcaption>Doprovodný vůz týmu MRG pro Rally Dakar 2018, zásuvky a&nbsp;kapsáře</figcaption></figure>
-    <figure><img loading="lazy" src="img/vestavba-vw-t4.jpg" width="1209" height="680" alt="Rozpracovaná vestavba ve VW Transporteru T4"><figcaption>VW Transporter T4 pro sportovní pár, vestavba během výroby</figcaption></figure>
+    <figure><img loading="lazy" src="img/vestavba-dakar.jpg" srcset="img/vestavba-dakar-640.jpg 640w, img/vestavba-dakar.jpg 1020w" sizes="(max-width: 640px) calc(95vw - 70px), min(42vw, 610px)" decoding="async" width="1020" height="680" alt="Zásuvkový systém v kufru Toyoty"><figcaption>Doprovodný vůz týmu MRG pro Rally Dakar 2018, zásuvky a&nbsp;kapsáře</figcaption></figure>
+    <figure><img loading="lazy" src="img/vestavba-vw-t4.jpg" srcset="img/vestavba-vw-t4-640.jpg 640w, img/vestavba-vw-t4.jpg 1209w" sizes="(max-width: 640px) calc(95vw - 70px), min(42vw, 610px)" decoding="async" width="1209" height="680" alt="Rozpracovaná vestavba ve VW Transporteru T4"><figcaption>VW Transporter T4 pro sportovní pár, vestavba během výroby</figcaption></figure>
   </div>
   <dl class="does">
     <div><dt>Nábytek</dt><dd>Postele, kuchyně, zásuvky a&nbsp;úložné prostory na lyže i&nbsp;lezení.</dd></div>
@@ -86,9 +90,9 @@
 <section class="band sand" data-teren="brod" data-strana="vlevo">
   <h2>Další výrobky z&nbsp;dílny</h2>
   <div class="cards">
-    <article><img loading="lazy" src="img/motobrasny.jpg" width="1400" height="1050" alt="Motorka s textilními brašnami"><h3>Motobrašny</h3><p>Brašny Perko z&nbsp;českého materiálu Betexin, včetně nosiče.</p></article>
-    <article><img loading="lazy" src="img/stan-k-autu.jpg" width="1019" height="680" alt="Žlutý stan připojený k autu"><h3>Stany k&nbsp;autu</h3><p>Další krytý prostor, který navazuje přímo na vůz.</p></article>
-    <article><img loading="lazy" src="img/latkove-pate-dvere.jpg" width="960" height="540" alt="Látkové páté dveře na zádi auta"><h3>Látkové páté dveře</h3><p>Uzavřou záď auta, když je kufr otevřený.</p></article>
+    <article><img loading="lazy" src="img/motobrasny.jpg" srcset="img/motobrasny-640.jpg 640w, img/motobrasny-1000.jpg 1000w, img/motobrasny.jpg 1400w" sizes="(max-width: 640px) calc(95vw - 70px), min(27vw, 400px)" decoding="async" width="1400" height="1050" alt="Motorka s textilními brašnami"><h3>Motobrašny</h3><p>Brašny Perko z&nbsp;českého materiálu Betexin, včetně nosiče.</p></article>
+    <article><img loading="lazy" src="img/stan-k-autu.jpg" srcset="img/stan-k-autu-640.jpg 640w, img/stan-k-autu.jpg 1019w" sizes="(max-width: 640px) calc(95vw - 70px), min(27vw, 400px)" decoding="async" width="1019" height="680" alt="Žlutý stan připojený k autu"><h3>Stany k&nbsp;autu</h3><p>Další krytý prostor, který navazuje přímo na vůz.</p></article>
+    <article><img loading="lazy" src="img/latkove-pate-dvere.jpg" srcset="img/latkove-pate-dvere-640.jpg 640w, img/latkove-pate-dvere.jpg 960w" sizes="(max-width: 640px) calc(95vw - 70px), min(27vw, 400px)" decoding="async" width="960" height="540" alt="Látkové páté dveře na zádi auta"><h3>Látkové páté dveře</h3><p>Uzavřou záď auta, když je kufr otevřený.</p></article>
   </div>
   <p class="also">Šijeme také plachty a&nbsp;boční díly markýz. Do auta umíme namontovat i&nbsp;alarm Jablotron. Potřebujete něco jiného? <a href="#kontakt">Zeptejte se nás</a>.</p>
 </section>
@@ -112,9 +116,9 @@
       <p>Všechno vzniká u&nbsp;nás v&nbsp;dílně v&nbsp;Jedomělicích. Rádi vám předáme i&nbsp;své zkušenosti, tak se nebojte zavolat s&nbsp;jakýmkoli dotazem. Přinejmenším si hezky popovídáme.</p>
     </div>
     <div class="duo">
-      <img loading="lazy" src="img/rodina-u-auta.jpg" width="1400" height="934" alt="Rodina Kolářových u svého terénního auta">
-      <img loading="lazy" src="img/siti-v-dilne.jpg" width="1400" height="933" alt="Šití na průmyslovém šicím stroji v dílně">
-      <img loading="lazy" src="img/sitotisk.jpg" width="1020" height="680" alt="Potisk plachty sítotiskem">
+      <img loading="lazy" src="img/rodina-u-auta.jpg" srcset="img/rodina-u-auta-640.jpg 640w, img/rodina-u-auta-1000.jpg 1000w, img/rodina-u-auta.jpg 1400w" sizes="(max-width: 640px) calc(95vw - 70px), (max-width: 900px) calc(95vw - 116px), min(38vw, 590px)" decoding="async" width="1400" height="934" alt="Rodina Kolářových u svého terénního auta">
+      <img loading="lazy" src="img/siti-v-dilne.jpg" srcset="img/siti-v-dilne-640.jpg 640w, img/siti-v-dilne.jpg 1400w" sizes="(max-width: 900px) 46vw, min(19vw, 290px)" decoding="async" width="1400" height="933" alt="Šití na průmyslovém šicím stroji v dílně">
+      <img loading="lazy" src="img/sitotisk.jpg" srcset="img/sitotisk-640.jpg 640w, img/sitotisk.jpg 1020w" sizes="(max-width: 900px) 46vw, min(19vw, 290px)" decoding="async" width="1020" height="680" alt="Potisk plachty sítotiskem">
     </div>
   </div>
 </section>

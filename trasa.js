@@ -211,6 +211,41 @@
     return `M${left.join('L')}L${right.reverse().join('L')}Z`;
   }
 
+  // Rozdělí trasu na body po šesti pixelech. Prohlížečové getPointAtLength počítá pokaždé od začátku
+  // a na telefonu by jen tohle zdrželo načtení stránky o vteřiny.
+  function measure(d) {
+    const line = [];
+    let x = 0, y = 0, far = 0;
+    const to = (nx, ny) => {
+      far += line.length ? Math.hypot(nx - x, ny - y) : 0;
+      line.push({ x: nx, y: ny, far });
+      x = nx;
+      y = ny;
+    };
+    d.replace(/([MCHV])([^MCHV]+)/g, (_, type, list) => {
+      const n = list.trim().split(/[\s,]+/).map(Number);
+      if (type === 'M') to(n[0], n[1]);
+      if (type === 'H') to(n[0], y);
+      if (type === 'V') to(x, n[0]);
+      if (type === 'C') {
+        const x0 = x, y0 = y;
+        for (let i = 1; i <= 64; i++) {
+          const t = i / 64, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+          to(a * x0 + b * n[0] + c * n[2] + e * n[4], a * y0 + b * n[1] + c * n[3] + e * n[5]);
+        }
+      }
+    });
+    total = far;
+    const steps = Math.ceil(total / 6);
+    let k = 1;
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const goal = total * i / steps;
+      while (k < line.length - 1 && line[k].far < goal) k++;
+      const p = line[k - 1], q = line[k], t = q.far > p.far ? Math.min(1, (goal - p.far) / (q.far - p.far)) : 1;
+      return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, a: 0 };
+    });
+  }
+
   // bod trasy i mezi kroky tabulky a kousek za jejím koncem
   function trailAt(i) {
     const j = Math.max(0, Math.min(table.length - 1, i)), a = Math.floor(j), t = j - a, past = (i - j) * 6;
@@ -237,11 +272,17 @@
   // ---------- výpočet trasy ----------
   let table = [], total = 0, length = 0, endY = 0, scale = 1, zones = [], tracks = [], ford = null;
   let ride = [], course = [], slide = null, camp = null;
+  // rozměry stránky se měří jen při sestavení trasy, ne v každém snímku
+  const page = { top: 0, height: 0, header: 0 };
+  let scene = {};
 
   function build() {
     const kept = table.length ? stops.findIndex(s => Math.abs(s.at() - length) < 3) : -1;
     const box = main.getBoundingClientRect();
     const width = main.clientWidth, height = main.offsetHeight;
+    page.top = box.top + scrollY;
+    page.height = document.documentElement.scrollHeight;
+    page.header = document.querySelector('header').offsetHeight;
     const small = innerWidth <= 900;
     // šířky pruhu odpovídají proměnné --pruh ve style.css
     const region = small ? (innerWidth <= 640 ? 56 : 92) : Math.max(150, width * .15, (width - 1240) / 2);
@@ -263,7 +304,7 @@
       const cross = n => n && n.side !== z.side;
       const from = cross(zones[i - 1]) ? z.top + turn : z.top + (i ? 70 : -4); // první cesta začíná hned pod fotkou
       const to = last ? z.bottom - (small ? 60 : 130) : cross(zones[i + 1]) ? z.bottom - turn : z.bottom - 70;
-      if (cross(zones[i - 1])) crossings.push({ y0: points.at(-1)[1], y1: from, line: z.top, at: points.length });
+      if (cross(zones[i - 1])) crossings.push({ y0: points[points.length - 1][1], y1: from, line: z.top, at: points.length });
       const n = Math.max(z.land === 'brod' ? 3 : 2, Math.round((to - from) / (small ? 170 : 210)));
       for (let k = 0; k <= n; k++) {
         const y = from + (to - from) * k / n;
@@ -278,7 +319,7 @@
         }
       }
     });
-    endY = points.at(-1)[1];
+    endY = points[points.length - 1][1];
 
     const d = points.reduce((s, [x, y], i) => {
       if (!i) return `M${x} ${y}`;
@@ -336,16 +377,10 @@
 
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
-    svg.innerHTML = `<path class="osa" d="${d}" fill="none"/>`;
 
     // tabulka bodů trasy: délka, poloha a směr
-    const path = svg.querySelector('.osa');
-    total = path.getTotalLength();
-    const steps = Math.ceil(total / 6);
-    table = Array.from({ length: steps + 1 }, (_, i) => {
-      const p = path.getPointAtLength(total * i / steps);
-      return { x: p.x, y: p.y, a: 0 };
-    });
+    table = measure(d);
+    const steps = table.length - 1;
     table.forEach((p, i) => {
       const a = table[Math.max(0, i - 1)], b = table[Math.min(steps, i + 1)];
       p.a = Math.atan2(b.y - a.y, b.x - a.x);
@@ -460,6 +495,8 @@
     // Vyjeté koleje jsou z krátkých dílků a vykreslí se jen ty, které už auto projelo.
     // (Odkrývání přes stroke-dashoffset kreslilo v Safari koleje i před autem.)
     // Každý povrch má koleje oříznuté přesně na své hranici, na šikmém nájezdu tak nevznikne mezera.
+    const wake = svg.querySelector('.brazda');
+    scene = { rope: svg.querySelector('.lano'), wake, trail: wake.querySelector('.stopa'), ripples: [...wake.querySelectorAll('.vlnka')] };
     const ruts = svg.querySelector('.koleje');
     tracks = [];
     ruts.innerHTML = parts.map(({ type, from, to, zone, line }, n) => {
@@ -529,8 +566,8 @@
 
   // viditelná část stránky pod hlavičkou, v souřadnicích trasy
   function view() {
-    const top = -main.getBoundingClientRect().top;
-    return { top: top + document.querySelector('header').offsetHeight, bottom: top + innerHeight };
+    const top = scrollY - page.top;
+    return { top: top + page.header, bottom: top + innerHeight };
   }
   function visible(stop, { top, bottom }) {
     const y = yAt(stop.at()), room = bottom - top;
@@ -539,8 +576,7 @@
 
   // kde by auto bylo, kdyby jen sledovalo posouvání stránky
   function follow() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const top = main.getBoundingClientRect().top + scrollY;
+    const max = page.height - innerHeight, top = page.top;
     const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
     const end = (endY + top - max) / innerHeight;
     // na začátku stojí auto celé na cestě, ne na fotce
@@ -554,7 +590,7 @@
   }
 
   function target() {
-    const max = document.documentElement.scrollHeight - innerHeight, seen = view(), y = yAt(length);
+    const max = page.height - innerHeight, seen = view(), y = yAt(length);
     if (heading > 0 && scrollY > max - 4) return total;
     // auto mimo obrazovku se vrací směrem k ní, jinak jede tam, kam návštěvník posouvá stránku
     const way = y < seen.top ? 1 : y > seen.bottom ? -1 : heading;
@@ -590,19 +626,22 @@
     return goal > from && goal < to ? to : goal;
   }
 
+  // atribut přepíše, jen když se opravdu mění, jinak by prohlížeč zbytečně překresloval
+  const put = (el, name, value) => { if (el.getAttribute(name) !== value) el.setAttribute(name, value); };
+
   // Brázda za autem v rybníčku. Leží pod autem, ořezává ji břeh a sílí s rychlostí.
   const foam = { k: 0, phase: 0, dir: 1, last: 0, wet: false, ashore: false };
   function drawWake(x, y, angle, water) {
-    const el = svg.querySelector('.brazda');
+    const el = scene.wake;
     foam.wet = !!water && y > water[0] - 60 * scale && y < water[1] + 130 * scale;
     foam.ashore = !!water && (y > water[1] + 20 * scale || y < water[0] - 20 * scale);
-    el.setAttribute('visibility', foam.wet ? 'visible' : 'hidden');
+    put(el, 'visibility', foam.wet ? 'visible' : 'hidden');
     if (!foam.wet) return;
     el.setAttribute('transform', `translate(${x} ${y}) rotate(${angle * 180 / Math.PI}) scale(${scale})`);
-    const trail = el.querySelector('.stopa');
+    const { trail, ripples } = scene;
     trail.setAttribute('opacity', foam.k.toFixed(3));
     trail.setAttribute('transform', `scale(${foam.dir * (.45 + .55 * foam.k)} ${.8 + .2 * foam.k})`);
-    [...el.querySelectorAll('.vlnka')].forEach((p, i) => {
+    ripples.forEach((p, i) => {
       const d = (i * 20 + foam.phase) % 80, h = 16 + d * .42;
       p.setAttribute('d', `M${-56 - d} ${-h}Q${-68 - d} 0 ${-56 - d} ${h}`);
       p.setAttribute('opacity', ((1 - d / 80) * .8).toFixed(2));
@@ -617,7 +656,7 @@
     foam.phase += (speed * .5 + 12) * dt;
   }
 
-  let pose = { x: 0, a: 0 };
+  let pose = { x: 0, a: 0 }, steered = '';
   let parked = calm, folding = 0, running = false, before = 0;
   function draw() {
     const f = length / total * (table.length - 1), i = Math.max(0, Math.min(table.length - 2, Math.floor(f))), t = f - i;
@@ -629,7 +668,9 @@
     const turn = `rotate(${angle + shake}rad) scale(${scale})`;
     car.style.transform = `translate(${x}px,${y}px) ${turn}`;
     shadow.style.transform = `translate(${x + 9 * scale}px,${y + 11 * scale}px) ${turn}`;
-    wheels.forEach(w => { w.style.transform = `rotate(${Math.max(-.5, Math.min(.5, (ahead - angle) * 1.4))}rad)`; });
+    const steer = Math.max(-.5, Math.min(.5, (ahead - angle) * 1.4)).toFixed(2);
+    if (steer !== steered) wheels.forEach(w => { w.style.transform = `rotate(${steer}rad)`; });
+    steered = steer;
     tracks.forEach(t => {
       const end = Math.min(t.to, i);
       if (t.shown === (end > t.from ? end : -1)) return;
@@ -641,7 +682,7 @@
         at({ x: p.x + Math.cos(p.a) * ahead * scale * (p.spread || 0), y: p.y + Math.sin(p.a) * ahead * scale * (p.spread || 0), a: p.a }, o * scale)).join('L')}`)).join(''));
     });
     showChains();
-    const zone = zones.find(z => y < z.bottom) || zones.at(-1);
+    const zone = zones.find(z => y < z.bottom) || zones[zones.length - 1];
     car.classList.toggle('noc', zone.el.classList.contains('dark'));
     drawWake(x, y, angle, zone.water);
     const tent = parked && !folding;
@@ -658,7 +699,7 @@
   // ---------- zapadnutí v louži a vyproštění zeleným Land Cruiserem ----------
   let helperParked = false;
   let rescue = null, armed = true, plan = null, hold = 0;
-  const rope = () => svg.querySelector('.lano');
+  const rope = () => scene.rope;
   const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
   const pointAt = l => table[Math.max(0, Math.min(table.length - 1, Math.round(l / total * (table.length - 1))))];
 
@@ -850,7 +891,7 @@
     ['ridic', 'smotek'].forEach(n => show(crew[n], false));
   }
   const inView = (c, spare) => {
-    const y = main.getBoundingClientRect().top + c.y;
+    const y = page.top - scrollY + c.y;
     return y > 90 - spare && y < innerHeight - 30 + spare;
   };
 
@@ -859,7 +900,7 @@
     const on = !!chainStops && length >= chainStops[0].l - .1 && length < chainStops[1].l - .1;
     chains.forEach((el, i) => {
       const work = chaining && round.find(leg => leg.wheel === i), done = work && chaining.t > (work.from + work.to) / 2;
-      el.setAttribute('visibility', (chaining ? done !== chaining.stop.off : on) ? 'visible' : 'hidden');
+      put(el, 'visibility', (chaining ? done !== chaining.stop.off : on) ? 'visible' : 'hidden');
     });
     // články se odvalují podle ujeté vzdálenosti
     if (on) links.forEach(el => el.setAttribute('stroke-dashoffset', (-length / scale % 5).toFixed(2)));
@@ -959,7 +1000,7 @@
 
   function choosePlace() {
     const box = main.getBoundingClientRect(), end = table[table.length - 1], range = document.createRange(), texts = [];
-    const walker = document.createTreeWalker(zones.at(-1).el, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(zones[zones.length - 1].el, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       range.selectNodeContents(walker.currentNode);
       texts.push(...range.getClientRects());
@@ -983,7 +1024,7 @@
     car.querySelector('.dvere').style.visibility = 'hidden';
     const big = scale < .6 ? 1.15 : 1, angle = pose.a * 180 / Math.PI;
     const at = place.moves.map((moves, i) => {
-      const [from, to, path] = moves.findLast(m => t >= m[0]) || moves[0], k = (t - from) / (to - from), p = along(path, k);
+      const [from, to, path] = moves.filter(m => t >= m[0]).pop() || moves[0], k = (t - from) / (to - from), p = along(path, k);
       const out = Math.max(0, Math.min(1, (t - moves[0][0]) / .25)), hop = k > 0 && k < 1 ? Math.abs(Math.sin(t * 13 + i)) * 2 : 0;
       family[i].setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${-angle}) translate(0 ${-hop}) scale(${sizes[i] * big * (.4 + .6 * out)})`);
       family[i].style.opacity = out;
@@ -1010,7 +1051,20 @@
     } else go();
   });
 
-  function frame(now) {
+  // kdyby se trasa v nějakém prohlížeči nepovedla, zůstane obyčejná stránka bez pruhu pro cestu
+  const safely = work => (...args) => {
+    try {
+      work(...args);
+    } catch (error) {
+      console.error(error);
+      broken = true;
+      layer.remove();
+      document.documentElement.classList.remove('s-trasou');
+    }
+  };
+  let broken = false;
+
+  const frame = safely(now => {
     const dt = Math.min(.05, Math.max(0, now - before) / 1000);
     before = now;
     let goal = finishSkid(target());
@@ -1093,9 +1147,9 @@
     if (foam.wet && foam.k > .02) running = true;
     draw();
     if (running) requestAnimationFrame(frame);
-  }
+  });
   function go() {
-    if (running || calm || !table.length) return;
+    if (running || calm || broken || !table.length) return;
     running = true;
     before = performance.now();
     requestAnimationFrame(frame);
@@ -1103,7 +1157,7 @@
 
   addEventListener('scroll', () => {
     // směr se obrátí až po kousku cesty zpátky, ne při každém zachvění prstu
-    const at = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollY));
+    const at = Math.max(0, Math.min(page.height - innerHeight, scrollY));
     if ((at - turnAt) * heading > 0) turnAt = at;
     else if (Math.abs(at - turnAt) > 24) {
       heading = -heading;
@@ -1111,5 +1165,18 @@
     }
     go();
   }, { passive: true });
-  new ResizeObserver(build).observe(main);
+  // při změně velikosti okna se trasa sestaví znovu, až když se rozměry ustálí
+  let size = '', settle = 0;
+  const rebuild = safely(build);
+  safely(() => {
+    const watch = new ResizeObserver(() => {
+      const now = [main.clientWidth, main.offsetHeight, main.offsetTop, document.documentElement.scrollHeight].join();
+      if (broken || now === size) return;
+      clearTimeout(settle);
+      settle = setTimeout(rebuild, size ? 120 : 0);
+      size = now;
+    });
+    watch.observe(main);
+    watch.observe(document.body);
+  })();
 })();
