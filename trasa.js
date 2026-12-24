@@ -235,10 +235,11 @@
   }
 
   // ---------- výpočet trasy ----------
-  let table = [], total = 0, length = 0, endY = 0, scale = 1, zones = [], tracks = [], ford = null, goalY = 0;
+  let table = [], total = 0, length = 0, endY = 0, scale = 1, zones = [], tracks = [], ford = null;
   let ride = [], course = [], slide = null, camp = null;
 
   function build() {
+    const kept = table.length ? stops.findIndex(s => Math.abs(s.at() - length) < 3) : -1;
     const box = main.getBoundingClientRect();
     const width = main.clientWidth, height = main.offsetHeight;
     const small = innerWidth <= 900;
@@ -493,7 +494,10 @@
     parked = calm;
     folding = 0;
     layer.classList.remove('dohorelo');
-    length = calm ? total : finishSkid(target());
+    prepareStops(small);
+    // po změně velikosti okna auto zůstane u stejné akce, jinak začne tam, kde je stránka
+    speed = 0;
+    length = calm ? total : finishSkid(kept >= 0 && kept < stops.length ? stops[kept].at() : follow());
     foam.last = length;
     if (length > total - 4 || (camp && Math.abs(length - camp.l) < 3)) parked = true;
     // po změně velikosti okna zůstane posádka sedět, při načtení stránky dole teprve vyleze
@@ -502,34 +506,81 @@
     choosePlace();
     draw();
     posePicnic();
-    if (finished) go();
+    go();
   }
 
   // ---------- pohyb ----------
-  function pause(y) {
-    // v tábořišti auto chvíli stojí, i když se stránka posouvá dál
-    if (!camp) return y;
-    const o = y - camp.y;
-    if (o < -200 || o > 520) return y;
-    if (o < -90) return camp.y - 200 + (o + 200) / 110 * 200;
-    if (o < 280) return camp.y;
-    return camp.y + (o - 280) / 240 * 520;
+  // Auto jezdí od akce k akci: vyrazí k další, jakmile je dole celá vidět, a opustí ji, až když mizí nahoře.
+  // Když žádná další vidět není, uvolní se dřív a jede zhruba středem obrazovky.
+  let stops = [], heading = 1, turnAt = 0, speed = 0;
+  const yAt = l => pointAt(l).y;
+
+  function prepareStops(small) {
+    const near = 90 * scale;
+    stops = [];
+    if (pitStop) stops.push({ at: () => pitStop.l, up: near, down: near });
+    if (slide) stops.push({ at: () => (slide[1] + 1) / (table.length - 1) * total, up: near, down: near });
+    // po vyproštění stojí auto kousek za louží; při prvním příjezdu musí být vidět i místo pro zelenou
+    if (plan) stops.push({ at: () => armed ? plan.stuck : plan.stuck + plan.pull, up: near, get down() { return armed ? plan.spot.y - plan.y + 60 * scale : near; } });
+    if (camp) stops.push({ at: () => camp.l, up: small ? 60 : 100, down: small ? 60 : 100 });
+    if (chainStops) chainStops.forEach(c => stops.push({ at: () => c.l, up: near, down: near }));
+    stops.push({ at: () => total, up: 110 * scale, down: main.offsetHeight - endY });
   }
 
-  function target() {
+  // viditelná část stránky pod hlavičkou, v souřadnicích trasy
+  function view() {
+    const top = -main.getBoundingClientRect().top;
+    return { top: top + document.querySelector('header').offsetHeight, bottom: top + innerHeight };
+  }
+  function visible(stop, { top, bottom }) {
+    const y = yAt(stop.at()), room = bottom - top;
+    return y - Math.min(stop.up, room * .3) >= top && y + Math.min(stop.down, room * .5) <= bottom;
+  }
+
+  // kde by auto bylo, kdyby jen sledovalo posouvání stránky
+  function follow() {
     const max = document.documentElement.scrollHeight - innerHeight;
     const top = main.getBoundingClientRect().top + scrollY;
     const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
     const end = (endY + top - max) / innerHeight;
-    const y = scrollY + innerHeight * (.5 + (end - .5) * part ** 3) - top;
-    goalY = y;
-    const want = Math.max(zones[0].top + 24, pause(y)); // na začátku stojí auto celé na cestě, ne na fotce
+    // na začátku stojí auto celé na cestě, ne na fotce
+    const want = Math.max(zones[0].top + 24, scrollY + innerHeight * (.5 + (end - .5) * part ** 3) - top);
     let lo = 0, hi = table.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
       if (table[mid].v < want) lo = mid + 1; else hi = mid;
     }
     return lo / (table.length - 1) * total;
+  }
+
+  function target() {
+    const max = document.documentElement.scrollHeight - innerHeight, seen = view(), y = yAt(length);
+    if (heading > 0 && scrollY > max - 4) return total;
+    // auto mimo obrazovku se vrací směrem k ní, jinak jede tam, kam návštěvník posouvá stránku
+    const way = y < seen.top ? 1 : y > seen.bottom ? -1 : heading;
+    const ahead = stops.filter(s => (s.at() - length) * way >= -2).sort((a, b) => (a.at() - b.at()) * way);
+    const next = ahead.filter(s => visible(s, seen));
+    const place = (y - seen.top) / (seen.bottom - seen.top), here = next[0] && Math.abs(next[0].at() - length) <= 2;
+    if (next[0] && !(here && next.length === 1 && (way > 0 ? place < .3 : place > .7))) return next[0].at();
+    // volná jízda: necouvá proti směru posouvání a nepředbíhá akci, která ještě není celá vidět
+    const blocked = ahead.find(s => !visible(s, seen) && (s.at() - length) * way > 2 && (way > 0 ? yAt(s.at()) > seen.top : yAt(s.at()) < seen.bottom));
+    let goal = way > 0 ? Math.max(length, follow()) : Math.min(length, follow());
+    if (blocked) goal = way > 0 ? Math.min(goal, blocked.at()) : Math.max(goal, blocked.at());
+    return goal;
+  }
+
+  // Jízda k cíli: plynulý rozjezd i brzdění a omezená rychlost. Mimo obrazovku auto dojíždí rychle.
+  function drive(gap, dt, limit) {
+    const { top, bottom } = view(), y = yAt(length), out = Math.max(top - y, y - bottom) - 120 * scale, far = Math.abs(gap), way = Math.sign(gap), k = scale < 1 ? .8 : 1;
+    if (out > 0 && (y < top) === (gap > 0)) {
+      speed = way * 500 * k; // na obrazovku vjede už rozjeté
+      return way * Math.min(far, Math.max(out, 500 * k * dt), 6000 * dt);
+    }
+    const most = Math.min(limit, k * Math.min(720, 300 + far * .35), Math.sqrt(2 * 800 * k * far) + 15);
+    const wish = way * most;
+    speed += Math.max(-900 * k * dt, Math.min(900 * k * dt, wish - speed));
+    if (Math.abs(speed) > most) speed = Math.sign(speed) * most;
+    return way * Math.min(far, Math.max(0, speed * way * dt));
   }
 
   // v půlce smyku auto nezůstane stát, vždycky ho dojede
@@ -964,9 +1015,9 @@
     before = now;
     let goal = finishSkid(target());
     // kdo odscrolluje pryč, na vyproštění nečeká
-    if (rescue && Math.abs(goalY - plan.y) > innerHeight * .75) endRescue();
+    if (rescue && !inView(plan, 120)) endRescue();
     if (rescue) playRescue(dt);
-    if (pit && Math.abs(goalY - pitStop.y) > innerHeight * .75) endPit();
+    if (pit && !inView(pitStop, 120)) endPit();
     if (pit) playPit(dt);
     if (chaining && !inView(chaining.stop, 120)) endChains();
     if (chaining) playChains(dt);
@@ -989,19 +1040,22 @@
       }
       const gap = goal - length, was = length;
       if (parked && (folding || (picnic && Math.abs(gap) > 3))) running = true;
-      else if (Math.abs(gap) < 1.5) length = goal; else {
-        let step = gap * (1 - Math.exp(-dt * 7));
+      else if (Math.abs(gap) < 1) { length = goal; speed = 0; } else {
+        // k akci, kterou cestou teprve přehraje, přibrzdí
+        const pending = gap > 0 ? [armed && plan && { l: plan.stuck, y: plan.y }, pitArmed && pitStop, ...(chainStops || []).filter(c => c.armed)]
+          .filter(c => c && c.l > length + 1 && c.l < goal && inView(c, 0)).map(c => c.l) : [];
+        const reach = Math.min(goal, ...pending) - length;
         // smyk má svoje tempo, aby byl vidět, i když návštěvník scrolluje rychle
-        const at = length / total * (table.length - 1);
-        if (slide && at > slide[0] - 4 && at < slide[1] && Math.abs(gap) < innerHeight * 1.3) {
-          const most = (slide[1] - slide[0]) * 6 / 1.5 * dt;
-          step = Math.sign(step) * Math.min(Math.max(Math.abs(step), Math.min(most * .5, Math.abs(gap))), most);
-        }
+        const at = length / total * (table.length - 1), drift = slide && at > slide[0] - 4 && at < slide[1];
+        const skidding = drift ? (slide[1] - slide[0]) * 6 / 1.5 : Infinity;
+        let step = drive(pending.length ? reach : gap, dt, skidding);
+        if (drift && step > 0) step = Math.max(step, Math.min(gap, skidding * .5 * dt));
         length += step;
+        if (pending.length && reach - step < 1) length += reach - step;
       }
       if (plan && !rescue) {
         if (length < plan.stuck - 150 * scale) armed = true;
-        if (armed && was < plan.stuck && length >= plan.stuck && goalY - plan.y < innerHeight * .5) {
+        if (armed && was < plan.stuck && length >= plan.stuck && inView(plan, 0)) {
           armed = false;
           length = plan.stuck;
           rescue = { t: 0, stuck: true, again: helperParked };
@@ -1009,7 +1063,7 @@
       }
       if (pitStop) {
         if (length < pitStop.l - 120 * scale) pitArmed = true;
-        if (pitArmed && was < pitStop.l && length >= pitStop.l && goalY - pitStop.y < innerHeight * .5) {
+        if (pitArmed && was < pitStop.l && length >= pitStop.l && inView(pitStop, 0)) {
           pitArmed = false;
           length = pitStop.l;
           pit = { t: 0 };
@@ -1047,6 +1101,15 @@
     requestAnimationFrame(frame);
   }
 
-  addEventListener('scroll', go, { passive: true });
+  addEventListener('scroll', () => {
+    // směr se obrátí až po kousku cesty zpátky, ne při každém zachvění prstu
+    const at = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollY));
+    if ((at - turnAt) * heading > 0) turnAt = at;
+    else if (Math.abs(at - turnAt) > 24) {
+      heading = -heading;
+      turnAt = at;
+    }
+    go();
+  }, { passive: true });
   new ResizeObserver(build).observe(main);
 })();
