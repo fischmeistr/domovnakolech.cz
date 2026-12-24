@@ -20,7 +20,7 @@
       <g class="strik" fill="#6d6a4c">${[[-46, -22], [-52, -27], [-58, -20], [-46, 22], [-53, 27], [-59, 19], [14, -26], [14, 26]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${3 + i % 3}" style="animation-delay:${-i * .13}s"/>`).join('')}</g>
       <g fill="#1a1b18"><rect x="-39" y="-25" width="20" height="8" rx="3"/><rect x="-39" y="17" width="20" height="8" rx="3"/>
         <rect class="kolo" x="18" y="-25" width="20" height="8" rx="3"/><rect class="kolo prave" x="18" y="17" width="20" height="8" rx="3"/></g>
-      ${[[28, -21], [-29, -21], [-29, 21], [28, 21]].map(([x, y]) => `<g class="retez${x > 0 ? ' kolo' : ''}" visibility="hidden"><rect x="${x - 11.5}" y="${y - 6.5}" width="23" height="13" rx="3.5" fill="#23251f"/><path class="clanky" d="M${x - 10.5} ${y}H${x + 10.5}" stroke="#dfe5e8" stroke-width="13" stroke-dasharray="2.4 3.6"/></g>`).join('')}
+      ${[[28, -21], [-29, -21], [-29, 21], [28, 21]].map(([x, y]) => `<g class="retez${x > 0 ? ' kolo' : ''}" visibility="hidden"><rect x="${x - 10}" y="${y - 4}" width="20" height="8" rx="3" fill="#1a1b18"/><path class="clanky" d="M${x - 8.5} ${y}H${x + 8.5}" stroke="#dfe5e8" stroke-width="8" stroke-dasharray="1.8 3.2"/></g>`).join('')}
       <rect class="rezerva" x="-54" y="-9" width="9" height="18" rx="3" fill="#1a1b18"/>
       <rect x="-47" y="-21" width="93" height="42" rx="7" fill="url(#lak)"/>
       <rect x="43" y="-20" width="5" height="40" rx="2" fill="#33352e"/>
@@ -479,7 +479,7 @@
         const [start, stop] = chainStops.map(c => Math.round(c.l / total * steps));
         for (let i = start; i < stop; i += 40) {
           tracks.push({ from: i, to: Math.min(stop, i + 40), shown: -1 });
-          pieces.push(`<path stroke="#7f98a8" stroke-width="${11 * scale}" stroke-dasharray="${2.6 * scale} ${3.8 * scale}"/>`);
+          pieces.push(`<path stroke="#7f98a8" stroke-width="${8 * scale}" stroke-dasharray="${2.2 * scale} ${2.8 * scale}"/>`);
         }
       }
       return `<clipPath id="kolej${n}"><rect y="${top}" width="${width}" height="${bottom - top}"/></clipPath><g clip-path="url(#kolej${n})" opacity="${type === 'asfalt' ? .45 : .85}">${pieces.join('')}</g>`;
@@ -811,7 +811,7 @@
       el.setAttribute('visibility', (chaining ? done !== chaining.stop.off : on) ? 'visible' : 'hidden');
     });
     // články se odvalují podle ujeté vzdálenosti
-    if (on) links.forEach(el => el.setAttribute('stroke-dashoffset', (-length / scale % 6).toFixed(2)));
+    if (on) links.forEach(el => el.setAttribute('stroke-dashoffset', (-length / scale % 5).toFixed(2)));
   }
 
   function playChains(dt) {
