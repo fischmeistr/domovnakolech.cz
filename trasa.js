@@ -313,8 +313,8 @@
         const x = c + (edge ? 0 : dir * amp);
         points.push([x, y]);
         if (!edge && (!small || (z.land === 'brod' && k === 1))) {
-          // tábořiště se i na široké obrazovce drží u cesty, ostatní krajina se rozestoupí
-          const away = z.land === 'tabor' ? Math.min(region / 2 - 40, 95) : region / 2 - 40;
+          // i na velmi široké obrazovce se krajina drží u cesty
+          const away = Math.min(region / 2 - 40, 95);
           slots.push({ z, k, n, y, x: c - dir * away, dir, road: x });
         }
       }
@@ -343,7 +343,7 @@
       const list = scenery[z.land];
       if (z.land === 'tabor' && !i) clearing += `<path d="M${x - 62} ${y - 6}Q${x - 58} ${y - 62} ${x + 8} ${y - 58}L${roadX} ${y - 66}V${y + 66}L${x + 4} ${y + 60}Q${x - 60} ${y + 56} ${x - 62} ${y - 6}Z" fill="#3f2d1a"/>`;
       let name = list[i % list.length];
-      if (z.land === 'brod' && i === 1 && region < 330) return; // tady parkuje zelená
+      if (z.land === 'brod' && i === 1) return; // tady parkuje zelená
       if (['jezero', 'ohen', 'dilna'].includes(name) && i > 2) name = list[0];
       if (name === 'jezero') {
         const left = z.side === 'vlevo', q = small ? .6 : 1;
